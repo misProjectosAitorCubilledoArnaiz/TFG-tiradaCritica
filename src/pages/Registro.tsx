@@ -1,0 +1,59 @@
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+
+const Registro: React.FC = () => {
+  const [nombre, setNombre] = useState('');
+  const [email, setEmail] = useState('');
+  const [contrasena, setContrasena] = useState('');
+  const [mensaje, setMensaje] = useState('');
+  const navigate = useNavigate();
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    try {
+      const response = await fetch('http://127.0.0.1:8000/registro', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nombre, email, contrasena })
+      });
+
+      if (response.ok) {
+        setMensaje('¡Registro exitoso! Redirigiendo...');
+        setTimeout(() => navigate('/login'), 1500);
+      } else {
+        const data = await response.json();
+        setMensaje(data.detail || 'Error al registrar usuario');
+      }
+    } catch {
+      setMensaje('Error de conexión con el servidor');
+    }
+  };
+
+  return (
+    <div style={{ padding: '2rem' }}>
+      <h2>Crear Cuenta</h2>
+      <form onSubmit={handleSubmit}>
+        <label>
+          Nombre:
+          <input type="text" value={nombre} onChange={e => setNombre(e.target.value)} />
+        </label>
+        <br />
+        <label>
+          Email:
+          <input type="email" value={email} onChange={e => setEmail(e.target.value)} />
+        </label>
+        <br />
+        <label>
+          Contraseña:
+          <input type="password" value={contrasena} onChange={e => setContrasena(e.target.value)} />
+        </label>
+        <br />
+        <button type="submit">Registrarse</button>
+        {mensaje && <p style={{ color: mensaje.includes('exitoso') ? 'green' : 'red' }}>{mensaje}</p>}
+      </form>
+    </div>
+  );
+};
+
+export default Registro;
