@@ -1,0 +1,100 @@
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContex';
+
+const CrearPartida: React.FC = () => {
+  const [nombre, setNombre] = useState('');
+  const [descripcion, setDescripcion] = useState('');
+  const [diasSemana, setDiasSemana] = useState('');
+  const [horario, setHorario] = useState('');
+  const [mensaje, setMensaje] = useState('');
+  const navigate = useNavigate();
+
+  const { usuario } = useAuth(); // 👈 obtenemos el usuario logueado
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!usuario) {
+      setMensaje('Debes iniciar sesión para crear una partida.');
+      return;
+    }
+
+    try {
+      const res = await fetch('http://127.0.0.1:8000/crear-partida', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-User-Email': usuario.email // 👈 enviamos el email como header
+        },
+        body: JSON.stringify({
+          nombre,
+          descripcion,
+          dias_semana: diasSemana,
+          horario
+        })
+      });
+
+      const data = await res.json();
+      if (res.ok) {
+        setMensaje('¡Partida creada con éxito!');
+        setTimeout(() => navigate('/mis-partidas'), 2000);
+      } else {
+        setMensaje(data.detail || 'Error al crear la partida.');
+      }
+    } catch {
+      setMensaje('Error de conexión con el servidor.');
+    }
+  };
+
+  return (
+    <div style={{ padding: '2rem' }}>
+      <h2>Crear Nueva Partida</h2>
+      <form onSubmit={handleSubmit}>
+        <label>
+          Nombre:
+          <input
+            type="text"
+            value={nombre}
+            onChange={(e) => setNombre(e.target.value)}
+            required
+          />
+        </label>
+        <br />
+        <label>
+          Descripción:
+          <textarea
+            value={descripcion}
+            onChange={(e) => setDescripcion(e.target.value)}
+            required
+          />
+        </label>
+        <br />
+        <label>
+          Días de la semana (ej. Lunes, Miércoles):
+          <input
+            type="text"
+            value={diasSemana}
+            onChange={(e) => setDiasSemana(e.target.value)}
+            required
+          />
+        </label>
+        <br />
+        <label>
+          Horario (HH:MM):
+          <input
+            type="time"
+            value={horario}
+            onChange={(e) => setHorario(e.target.value)}
+            required
+          />
+        </label>
+        <br />
+        <button type="submit">Crear Partida</button>
+      </form>
+      {mensaje && <p>{mensaje}</p>}
+    </div>
+  );
+};
+
+export default CrearPartida;

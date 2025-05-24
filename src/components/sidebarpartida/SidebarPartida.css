@@ -1,0 +1,54 @@
+.sidebar {
+  position: fixed;
+  top: 0;
+  right: -320px;
+  width: 300px;
+  height: 100%;
+  background-color: #222;
+  color: white;
+  box-shadow: -2px 0 5px rgba(0, 0, 0, 0.3);
+  transition: right 0.3s ease;
+  z-index: 1000;
+  padding-top: 60px;
+}
+
+.sidebar.abierto {
+  right: 0;
+}
+
+.tabs {
+  display: flex;
+  justify-content: space-around;
+  background-color: #333;
+  padding: 10px 0;
+  border-bottom: 1px solid #444;
+}
+
+.tab {
+  background: none;
+  color: white;
+  border: none;
+  font-weight: bold;
+  cursor: pointer;
+  padding: 8px 12px;
+}
+
+.tab.activa {
+  border-bottom: 2px solid #00bfff;
+}
+
+.toggle-btn {
+  position: fixed;
+  right: 10px;
+  top: 10px;
+  z-index: 1100;
+  padding: 8px 12px;
+  background-color: #333;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+.contenido {
+  padding: 1rem;
+}

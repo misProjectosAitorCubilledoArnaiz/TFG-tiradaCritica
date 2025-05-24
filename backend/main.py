@@ -1,17 +1,35 @@
-from fastapi import FastAPI,Request, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
-from db import get_connection
-from pydantic import BaseModel
-import bcrypt
-from fastapi import UploadFile, File, Form, HTTPException
-from typing import Optional
-from fastapi import Body
 import os
-app = FastAPI()
+import time
+import secrets
+import bcrypt
 
 
+from typing import Optional
 
-# Habilitar CORS para poder conectar desde React (localhost:3000)
+from fastapi import FastAPI, Request, HTTPException, UploadFile, File, Form, Body, Query
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
+
+from contextlib import asynccontextmanager
+
+from db import get_connection
+from recuperar_contrasena import RecuperacionRequest, manejar_recuperacion
+from limpieza import limpiar_tokens_expirados, limpiar_tokens_expirados_periodicamente
+from crear_partida import router as crear_partida_router
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    limpiar_tokens_expirados()
+    limpiar_tokens_expirados_periodicamente()  
+    yield
+
+app = FastAPI(lifespan=lifespan)
+
+@app.post("/solicitar-recuperacion")
+async def solicitar_recuperacion(data: RecuperacionRequest):
+    return await manejar_recuperacion(data)
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:3000"],
@@ -56,9 +74,6 @@ def login(data: LoginRequest):
         "avatar_url": f"http://localhost:8000/avatar/{user['email']}"
     }
 
-from fastapi import FastAPI, Form, File, UploadFile, HTTPException
-from typing import Optional
-from db import get_connection
 
 @app.post("/actualizar-perfil")
 async def actualizar_perfil(
@@ -207,3 +222,110 @@ def borrar_usuario(data: dict = Body(...)):
     conn.close()
 
     return {"mensaje": "Usuario eliminado correctamente"}
+
+
+
+@app.post("/solicitar-reset")
+def solicitar_reset(data: dict):
+    email = data.get("email", "").strip()  # Elimina espacios en blanco
+
+    if not email:
+        raise HTTPException(status_code=400, detail="Email requerido")
+
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
+
+    # Verificamos si existe el usuario con ese email
+    cursor.execute("SELECT * FROM Usuario WHERE email = %s", (email,))
+    user = cursor.fetchone()
+
+    if not user:
+        conn.close()
+        raise HTTPException(status_code=404, detail="Usuario no encontrado")
+
+    # Generamos el token y su expiración (24 horas)
+    token = secrets.token_hex(32)
+    expiracion = int(time.time()) + 86400  # 86400 segundos = 1 día
+
+    # Mostramos en consola para depurar
+    print(f"[DEBUG] Email: {email}")
+    print(f"[DEBUG] Token generado: {token}")
+    print(f"[DEBUG] Expira en: {expiracion}")
+
+    try:
+        cursor.execute("""
+            UPDATE Usuario
+            SET reset_token = %s, reset_token_expira = %s
+            WHERE email = %s
+        """, (token, expiracion, email))
+        conn.commit()
+    except Exception as e:
+        conn.rollback()
+        print(f"[ERROR] No se pudo guardar el token: {e}")
+        raise HTTPException(status_code=500, detail="Error interno al guardar el token")
+    finally:
+        conn.close()
+
+    print("Enlace para reestablecer contraseña:", token)
+
+    return { "mensaje": "Correo de recuperación enviado" }
+
+@app.post("/reestablecer-contrasena")
+def reestablecer_contrasena(data: dict):
+    token = data.get("token")
+    nueva = data.get("nueva")
+
+    if not token or not nueva:
+        raise HTTPException(status_code=400, detail="Faltan campos")
+
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
+
+    cursor.execute("SELECT * FROM Usuario WHERE reset_token = %s", (token,))
+    user = cursor.fetchone()
+
+    if not user:
+        raise HTTPException(status_code=400, detail="Token inválido")
+
+    tiempo_actual = int(time.time())
+    expiracion = user["reset_token_expira"]
+
+    if not expiracion or tiempo_actual > expiracion:
+        # Token expirado: lo eliminamos
+        cursor.execute("""
+            UPDATE Usuario SET reset_token = NULL, reset_token_expira = NULL
+            WHERE reset_token = %s
+        """, (token,))
+        conn.commit()
+        conn.close()
+        raise HTTPException(status_code=400, detail="El enlace ha expirado. Solicita uno nuevo.")
+
+    hashpw = bcrypt.hashpw(nueva.encode(), bcrypt.gensalt())
+
+    cursor.execute("""
+        UPDATE Usuario
+        SET contrasena = %s, reset_token = NULL, reset_token_expira = NULL
+        WHERE reset_token = %s
+    """, (hashpw, token))
+
+    conn.commit()
+    conn.close()
+
+    return { "mensaje": "Contraseña actualizada con éxito" }
+
+app.include_router(crear_partida_router)
+
+
+
+@app.get("/partida")
+def obtener_partida(id: int = Query(...)):
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
+    cursor.execute("SELECT * FROM Partida WHERE id_partida = %s", (id,))
+    partida = cursor.fetchone()
+    conn.close()
+
+    if not partida:
+        raise HTTPException(status_code=404, detail="Partida no encontrada")
+
+    return partida

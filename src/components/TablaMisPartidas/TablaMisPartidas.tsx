@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContex';
+import { Link } from 'react-router-dom';
 
 type Partida = {
   id_partida: number;
@@ -41,7 +42,11 @@ const TablaMisPartidas: React.FC = () => {
           <tbody>
             {partidas.map((partida) => (
               <tr key={partida.id_partida}>
-                <td>{partida.nombre}</td>
+                <td>
+                  <Link to={`/partida/${partida.id_partida}`}>
+                    {partida.nombre}
+                  </Link>
+                </td>
                 <td>{partida.descripcion}</td>
                 <td>{partida.dias_semana}</td>
                 <td>{partida.horario}</td>

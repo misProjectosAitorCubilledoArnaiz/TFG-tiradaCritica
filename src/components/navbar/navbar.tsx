@@ -21,6 +21,7 @@ const Navbar: React.FC = () => {
         {usuario && (
           <>
             <li><Link to="/mis-partidas">Mis Partidas</Link></li>
+            <li><Link to="/crear-partida">Crear Partida</Link></li>
           </>
         )}
 
