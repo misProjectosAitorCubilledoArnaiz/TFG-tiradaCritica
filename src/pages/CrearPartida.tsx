@@ -1,3 +1,4 @@
+// CrearPartida.tsx
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContex';
@@ -7,10 +8,10 @@ const CrearPartida: React.FC = () => {
   const [descripcion, setDescripcion] = useState('');
   const [diasSemana, setDiasSemana] = useState('');
   const [horario, setHorario] = useState('');
+  const [imagen, setImagen] = useState<File | null>(null);
   const [mensaje, setMensaje] = useState('');
   const navigate = useNavigate();
-
-  const { usuario } = useAuth(); // 👈 obtenemos el usuario logueado
+  const { usuario } = useAuth();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -20,19 +21,22 @@ const CrearPartida: React.FC = () => {
       return;
     }
 
+    const formData = new FormData();
+    formData.append('nombre', nombre);
+    formData.append('descripcion', descripcion);
+    formData.append('dias_semana', diasSemana);
+    formData.append('horario', horario);
+    if (imagen) {
+      formData.append('imagen', imagen);
+    }
+
     try {
       const res = await fetch('http://127.0.0.1:8000/crear-partida', {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json',
-          'X-User-Email': usuario.email // 👈 enviamos el email como header
+          'X-User-Email': usuario.email
         },
-        body: JSON.stringify({
-          nombre,
-          descripcion,
-          dias_semana: diasSemana,
-          horario
-        })
+        body: formData
       });
 
       const data = await res.json();
@@ -50,44 +54,30 @@ const CrearPartida: React.FC = () => {
   return (
     <div style={{ padding: '2rem' }}>
       <h2>Crear Nueva Partida</h2>
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit} encType="multipart/form-data">
         <label>
           Nombre:
-          <input
-            type="text"
-            value={nombre}
-            onChange={(e) => setNombre(e.target.value)}
-            required
-          />
+          <input type="text" value={nombre} onChange={(e) => setNombre(e.target.value)} required />
         </label>
         <br />
         <label>
           Descripción:
-          <textarea
-            value={descripcion}
-            onChange={(e) => setDescripcion(e.target.value)}
-            required
-          />
+          <textarea value={descripcion} onChange={(e) => setDescripcion(e.target.value)} required />
         </label>
         <br />
         <label>
           Días de la semana (ej. Lunes, Miércoles):
-          <input
-            type="text"
-            value={diasSemana}
-            onChange={(e) => setDiasSemana(e.target.value)}
-            required
-          />
+          <input type="text" value={diasSemana} onChange={(e) => setDiasSemana(e.target.value)} required />
         </label>
         <br />
         <label>
           Horario (HH:MM):
-          <input
-            type="time"
-            value={horario}
-            onChange={(e) => setHorario(e.target.value)}
-            required
-          />
+          <input type="time" value={horario} onChange={(e) => setHorario(e.target.value)} required />
+        </label>
+        <br />
+        <label>
+          Imagen (opcional):
+          <input type="file" accept="image/*" onChange={(e) => setImagen(e.target.files?.[0] || null)} />
         </label>
         <br />
         <button type="submit">Crear Partida</button>

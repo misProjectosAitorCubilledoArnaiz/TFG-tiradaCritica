@@ -22,6 +22,7 @@ const Navbar: React.FC = () => {
           <>
             <li><Link to="/mis-partidas">Mis Partidas</Link></li>
             <li><Link to="/crear-partida">Crear Partida</Link></li>
+            <li><Link to="/mis-personajes">Mis Personajes</Link></li>
           </>
         )}
 

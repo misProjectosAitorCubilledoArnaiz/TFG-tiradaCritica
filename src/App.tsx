@@ -8,6 +8,7 @@ import Registro from './pages/Registro';
 import ReestablecerContrasena from './pages/ReestablecerContrasena';
 import CrearPartida from './pages/CrearPartida';
 import PaginaPartida from './pages/PaginaPartida';
+import MisPersonajes from './pages/MisPersonajes'
 
 
 
@@ -25,6 +26,7 @@ const App: React.FC = () => {
         <Route path="/reestablecer-contrasena/:token" element={<ReestablecerContrasena />} />
         <Route path="/crear-partida" element={<CrearPartida />} />
         <Route path="/partida/:id" element={<PaginaPartida />} />
+        <Route path="/mis-personajes" element={<MisPersonajes />} />
       </Routes>
     </Router>
   );

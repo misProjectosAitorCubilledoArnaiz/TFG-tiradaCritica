@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import './TablaPartidas.css'; // Importa estilos externos
 
 type Partida = {
   id_partida: number;
@@ -8,6 +9,7 @@ type Partida = {
   dias_semana: string;
   horario: string;
   codigo_invitacion: string;
+  imagen_url?: string;
 };
 
 const TablaPartidas: React.FC = () => {
@@ -20,30 +22,27 @@ const TablaPartidas: React.FC = () => {
   }, []);
 
   return (
-    <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-      <thead>
-        <tr>
-          <th>Nombre</th>
-          <th>Descripción</th>
-          <th>Jugadores</th>
-          <th>Días</th>
-          <th>Horario</th>
-          <th>Invitación</th>
-        </tr>
-      </thead>
-      <tbody>
-        {partidas.map(partida => (
-          <tr key={partida.id_partida}>
-            <td>{partida.nombre}</td>
-            <td>{partida.descripcion}</td>
-            <td>{partida.numero_jugadores}</td>
-            <td>{partida.dias_semana}</td>
-            <td>{partida.horario}</td>
-            <td>{partida.codigo_invitacion}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <div className="partidas-container">
+      {partidas.map(partida => (
+        <div key={partida.id_partida} className="partida-card">
+          <h2 className="partida-nombre">{partida.nombre}</h2>
+          <div className="partida-contenido">
+            <img
+              src={partida.imagen_url || '/images/partida-imagen-generica.png'}
+              alt="Imagen de partida"
+              className="partida-imagen"
+            />
+            <div className="partida-descripcion">{partida.descripcion}</div>
+          </div>
+          <div className="partida-detalles">
+            <span><strong>Horario:</strong> {partida.horario}</span>
+            <span><strong>Días:</strong> {partida.dias_semana}</span>
+            <span><strong>Jugadores:</strong> {partida.numero_jugadores || '—'}</span>
+            <span><strong>Código:</strong> {partida.codigo_invitacion}</span>
+          </div>
+        </div>
+      ))}
+    </div>
   );
 };
 

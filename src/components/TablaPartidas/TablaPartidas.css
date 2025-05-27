@@ -1,0 +1,54 @@
+.partidas-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2rem;
+  gap: 2rem;
+}
+
+.partida-card {
+  background-color: #f9f9f9;
+  border: 2px solid #ccc;
+  border-radius: 12px;
+  padding: 1.5rem;
+  width: 80%;
+  max-width: 800px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+.partida-nombre {
+  font-size: 1.5rem;
+  font-weight: bold;
+  margin-bottom: 1rem;
+  text-align: center;
+}
+
+.partida-contenido {
+  display: flex;
+  gap: 1.5rem;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+}
+
+.partida-imagen {
+  width: 120px;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #aaa;
+}
+
+.partida-descripcion {
+  flex: 1;
+  font-size: 1rem;
+  color: #333;
+}
+
+.partida-detalles {
+  display: flex;
+  justify-content: space-around;
+  font-size: 0.95rem;
+  color: #555;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

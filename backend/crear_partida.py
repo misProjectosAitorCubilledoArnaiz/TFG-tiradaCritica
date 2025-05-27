@@ -1,15 +1,12 @@
-from fastapi import APIRouter, Request, HTTPException, Depends
-from pydantic import BaseModel
+from fastapi import APIRouter, Request, HTTPException, Depends, UploadFile, File, Form
 from db import get_connection
 import secrets
+import os
 
 router = APIRouter()
 
-class CrearPartidaRequest(BaseModel):
-    nombre: str
-    descripcion: str
-    dias_semana: str
-    horario: str
+# Ruta a la imagen genérica
+RUTA_IMAGEN_GENERICA = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "public", "images", "partida-imagen-generica.png"))
 
 def obtener_usuario_actual(request: Request):
     email = request.headers.get("X-User-Email")
@@ -28,9 +25,13 @@ def obtener_usuario_actual(request: Request):
     return usuario
 
 @router.post("/crear-partida")
-def crear_partida(
-    data: CrearPartidaRequest,
-    request: Request,
+async def crear_partida(
+    nombre: str = Form(...),
+    descripcion: str = Form(...),
+    dias_semana: str = Form(...),
+    horario: str = Form(...),
+    imagen: UploadFile = File(None),
+    request: Request = None,
     usuario: dict = Depends(obtener_usuario_actual)
 ):
     conn = get_connection()
@@ -39,22 +40,37 @@ def crear_partida(
     codigo_invitacion = secrets.token_urlsafe(6)
     id_master = usuario["id_usuario"]
 
+    # Si se subió una imagen, la usamos
+    if imagen:
+        contenido = await imagen.read()
+        mime_type = imagen.content_type
+    else:
+        # Si no, usamos la imagen genérica por defecto
+        try:
+            with open(RUTA_IMAGEN_GENERICA, "rb") as f:
+                contenido = f.read()
+            mime_type = "image/png"
+        except Exception as e:
+            print("⚠️ No se pudo leer la imagen por defecto:", e)
+            contenido = None
+            mime_type = None
+
     cursor.execute("""
-        INSERT INTO Partida (nombre, descripcion, dias_semana, horario, codigo_invitacion, id_master)
-        VALUES (%s, %s, %s, %s, %s, %s)
+        INSERT INTO Partida (nombre, descripcion, dias_semana, horario, codigo_invitacion, id_master, imagen, imagen_mime)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
     """, (
-        data.nombre,
-        data.descripcion,
-        data.dias_semana,
-        data.horario,
+        nombre,
+        descripcion,
+        dias_semana,
+        horario,
         codigo_invitacion,
-        id_master
+        id_master,
+        contenido,
+        mime_type
     ))
 
-    # ✅ Obtener el ID de la partida recién insertada
     id_partida = cursor.lastrowid
 
-    # ✅ Insertar al máster como jugador
     cursor.execute("""
         INSERT INTO PersonajeEnPartida (id_usuario, id_partida)
         VALUES (%s, %s)

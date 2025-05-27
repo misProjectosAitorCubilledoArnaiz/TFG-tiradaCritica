@@ -12,10 +12,13 @@ from pydantic import BaseModel
 
 from contextlib import asynccontextmanager
 
+
 from db import get_connection
 from recuperar_contrasena import RecuperacionRequest, manejar_recuperacion
 from limpieza import limpiar_tokens_expirados, limpiar_tokens_expirados_periodicamente
 from crear_partida import router as crear_partida_router
+from crear_personaje import router as crear_personaje_router
+from mis_personajes import router as mis_partidas_router
 
 
 @asynccontextmanager
@@ -45,7 +48,32 @@ def get_partidas():
     cursor.execute("SELECT * FROM Partida")
     partidas = cursor.fetchall()
     conn.close()
+
+    for partida in partidas:
+        if partida["imagen"]:
+            partida["imagen_url"] = f"http://localhost:8000/imagen_partida/{partida['id_partida']}"
+        else:
+            partida["imagen_url"] = None
+
+        partida.pop("imagen", None)
+        partida.pop("imagen_mime", None)
+
     return partidas
+
+from fastapi.responses import Response
+
+@app.get("/imagen_partida/{id_partida}")
+def get_imagen_partida(id_partida: int):
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
+    cursor.execute("SELECT imagen, imagen_mime FROM Partida WHERE id_partida = %s", (id_partida,))
+    partida = cursor.fetchone()
+    conn.close()
+
+    if partida and partida["imagen"]:
+        return Response(content=partida["imagen"], media_type=partida["imagen_mime"])
+    else:
+        raise HTTPException(status_code=404, detail="Imagen no encontrada")
 
 class LoginRequest(BaseModel):
     nombre: str
@@ -70,7 +98,7 @@ def login(data: LoginRequest):
     return {
         "nombre": user['nombre'],
         "es_admin": user['es_admin'],
-        "email": user['email'],  # 👈 Esto es lo que faltaba
+        "email": user['email'],  
         "avatar_url": f"http://localhost:8000/avatar/{user['email']}"
     }
 
@@ -78,7 +106,7 @@ def login(data: LoginRequest):
 @app.post("/actualizar-perfil")
 async def actualizar_perfil(
     nombre: Optional[str] = Form(None),
-    email: str = Form(...),  # siempre necesario para saber a quién actualizar
+    email: str = Form(...), 
     avatar: Optional[UploadFile] = File(None)
 ):
     conn = get_connection()
@@ -314,7 +342,8 @@ def reestablecer_contrasena(data: dict):
     return { "mensaje": "Contraseña actualizada con éxito" }
 
 app.include_router(crear_partida_router)
-
+app.include_router(crear_personaje_router)
+app.include_router(mis_partidas_router)
 
 
 @app.get("/partida")
