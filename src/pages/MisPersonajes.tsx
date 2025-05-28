@@ -24,6 +24,7 @@ const MisPersonajes: React.FC = () => {
   const { usuario } = useAuth();
   const [personajes, setPersonajes] = useState<Personaje[]>([]);
   const [personajeSeleccionado, setPersonajeSeleccionado] = useState<any | null>(null);
+  const [mostrarFormulario, setMostrarFormulario] = useState(false);
   const email = usuario?.email;
 
   const obtenerPersonajes = async () => {
@@ -47,9 +48,28 @@ const MisPersonajes: React.FC = () => {
       });
       if (res.ok) {
         obtenerPersonajes();
+        setMostrarFormulario(false);
       }
     } catch (err) {
       console.error("Error al guardar personaje", err);
+    }
+  };
+
+  const borrarPersonaje = async (id_personaje: number) => {
+    const confirm = window.confirm("¿Estás seguro de que quieres borrar este personaje?");
+    if (!confirm) return;
+
+    try {
+      const res = await fetch(`http://127.0.0.1:8000/borrar-personaje?id_personaje=${id_personaje}`, {
+        method: "DELETE",
+      });
+      if (res.ok) {
+        obtenerPersonajes();
+      } else {
+        alert("No se pudo borrar el personaje");
+      }
+    } catch (err) {
+      console.error("Error al borrar personaje", err);
     }
   };
 
@@ -61,9 +81,18 @@ const MisPersonajes: React.FC = () => {
 
   return (
     <Container sx={{ mt: 4 }}>
-      <CrearPersonaje onGuardar={guardarPersonaje} />
+      <Typography variant="h4">Tus Personajes</Typography>
 
-      <Typography variant="h4" sx={{ mt: 4 }}>Tus Personajes</Typography>
+      <Button
+        variant="contained"
+        color="primary"
+        sx={{ my: 2 }}
+        onClick={() => setMostrarFormulario(!mostrarFormulario)}
+      >
+        {mostrarFormulario ? 'Cancelar' : 'Crear Nuevo Personaje'}
+      </Button>
+
+      {mostrarFormulario && <CrearPersonaje onGuardar={guardarPersonaje} />}
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem' }}>
         {personajes.map(p => (
@@ -74,22 +103,32 @@ const MisPersonajes: React.FC = () => {
               <Typography color="text.secondary">Clase: {p.clase}</Typography>
               <Typography color="text.secondary">Nivel: {p.nivel}</Typography>
 
-              <Button
-                variant="outlined"
-                size="small"
-                sx={{ mt: 1 }}
-                onClick={() => {
-                  const datosCompletos = {
-                    nombre: p.nombre,
-                    clase: p.clase,
-                    nivel: p.nivel,
-                    ...(p.ficha_json ? JSON.parse(p.ficha_json) : {}),
-                  };
-                  setPersonajeSeleccionado(datosCompletos);
-                }}
-              >
-                Ver Ficha
-              </Button>
+              <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.5rem' }}>
+                <Button
+                  variant="outlined"
+                  size="small"
+                  onClick={() => {
+                    const datosCompletos = {
+                      nombre: p.nombre,
+                      clase: p.clase,
+                      nivel: p.nivel,
+                      ...(p.ficha_json ? JSON.parse(p.ficha_json) : {}),
+                    };
+                    setPersonajeSeleccionado(datosCompletos);
+                  }}
+                >
+                  Ver Ficha
+                </Button>
+
+                <Button
+                  variant="outlined"
+                  color="error"
+                  size="small"
+                  onClick={() => borrarPersonaje(p.id_personaje)}
+                >
+                  Borrar
+                </Button>
+              </div>
             </CardContent>
           </Card>
         ))}

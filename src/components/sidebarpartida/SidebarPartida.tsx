@@ -1,14 +1,135 @@
-// src/components/partida/SidebarPartida.tsx
-
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './SidebarPartida.css';
 import Notas from '../notas/Notas';
+import FichaPersonaje from '../FichaPersonaje/FichaPersonaje';
+import { useAuth } from '../../context/AuthContex';
+import { useParams } from 'react-router-dom';
 
 const pestañas = ['Personajes', 'Monstruos', 'Notas', 'Chat'];
 
 const SidebarPartida: React.FC = () => {
+  const { usuario } = useAuth();
+  const { id: idPartida } = useParams();
+
   const [abierto, setAbierto] = useState(false);
   const [pestanaActiva, setPestanaActiva] = useState('Personajes');
+  const [mostrarFormulario, setMostrarFormulario] = useState(false);
+  const [personajesPropios, setPersonajesPropios] = useState<any[]>([]);
+  const [personajesEnPartida, setPersonajesEnPartida] = useState<any[]>([]);
+  const [personajeInicial, setPersonajeInicial] = useState<any | null>(null);
+  const [modoEdicion, setModoEdicion] = useState(false);
+  const [idPersonaje, setIdPersonaje] = useState<number | null>(null);
+
+  const email = usuario?.email;
+
+  const cargarPersonajesPropios = async () => {
+    if (!email) return;
+    try {
+      const res = await fetch(`http://127.0.0.1:8000/mis-personajes?email=${email}`);
+      const data = await res.json();
+      setPersonajesPropios(data);
+    } catch (err) {
+      console.error("Error al cargar personajes del usuario", err);
+    }
+  };
+
+  const cargarPersonajesDePartida = async () => {
+    if (!idPartida) return;
+    try {
+      const res = await fetch(`http://127.0.0.1:8000/personajes-de-partida?id_partida=${idPartida}`);
+      const data = await res.json();
+      setPersonajesEnPartida(data);
+    } catch (err) {
+      console.error("Error al cargar personajes de la partida", err);
+    }
+  };
+
+  const handleGuardarPersonaje = async (formData: FormData, modoEdicion?: boolean, idPersonaje?: number) => {
+  if (!idPartida || !email) return;
+
+  if (modoEdicion && idPersonaje) {
+    formData.append("id_personaje", idPersonaje.toString());
+
+    try {
+      const res = await fetch("http://127.0.0.1:8000/actualizar-personaje", {
+        method: "POST",
+        body: formData,
+      });
+      if (res.ok) {
+        setMostrarFormulario(false);
+        setPersonajeInicial(null);
+        setModoEdicion(false);
+        setIdPersonaje(null);
+        cargarPersonajesDePartida();
+      }
+    } catch (err) {
+      console.error("Error al actualizar personaje", err);
+    }
+
+  } else {
+    formData.append("id_partida", idPartida);
+    formData.append("email", email);
+
+    try {
+      const res = await fetch("http://127.0.0.1:8000/crear-y-asignar-personaje", {
+        method: "POST",
+        body: formData,
+      });
+      if (res.ok) {
+        setMostrarFormulario(false);
+        setPersonajeInicial(null);
+        setModoEdicion(false);
+        setIdPersonaje(null);
+        cargarPersonajesDePartida();
+      }
+    } catch (err) {
+      console.error("Error al guardar personaje en partida", err);
+    }
+  }
+};
+
+  const importarPersonaje = async (p: any) => {
+    try {
+      const ficha = p.ficha_json ? JSON.parse(p.ficha_json) : {};
+      const datos = {
+        nombre: p.nombre,
+        clase: p.clase,
+        nivel: p.nivel,
+        ...ficha,
+      };
+      setPersonajeInicial(datos);
+      setModoEdicion(false);
+      setIdPersonaje(null);
+      setMostrarFormulario(true);
+    } catch (err) {
+      console.error("Error al importar personaje:", err);
+    }
+  };
+
+  const editarPersonajeEnPartida = async (p: any) => {
+    try {
+      const ficha = p.ficha_json ? JSON.parse(p.ficha_json) : {};
+      const datos = {
+        nombre: p.nombre,
+        clase: p.clase,
+        nivel: p.nivel,
+        ...ficha,
+      };
+      setPersonajeInicial(datos);
+      setModoEdicion(true);
+      setIdPersonaje(p.id_personaje);
+      setMostrarFormulario(true);
+    } catch (err) {
+      console.error("Error al cargar personaje para editar:", err);
+    }
+  };
+
+  useEffect(() => {
+    if (abierto && pestanaActiva === 'Personajes') {
+      cargarPersonajesPropios();
+      cargarPersonajesDePartida();
+    }
+  }, [abierto, pestanaActiva]);
 
   return (
     <div>
@@ -30,9 +151,81 @@ const SidebarPartida: React.FC = () => {
         </div>
 
         <div className="contenido">
-          {pestanaActiva === 'Notas' && <Notas />}
-          {pestanaActiva === 'Personajes' && <p>Contenido de "Personajes"</p>}
+          {pestanaActiva === 'Personajes' && (
+            <div>
+              <button
+                onClick={() => {
+                  setMostrarFormulario(!mostrarFormulario);
+                  setPersonajeInicial(null);
+                  setModoEdicion(false);
+                  setIdPersonaje(null);
+                }}
+              >
+                {mostrarFormulario ? 'Cancelar' : 'Añadir Personaje'}
+              </button>
+
+              {mostrarFormulario && (
+                <div className="modal-ficha">
+                  <FichaPersonaje
+                    onGuardar={handleGuardarPersonaje}
+                    datosIniciales={personajeInicial}
+                    modoEdicion={modoEdicion}
+                    idPersonaje={idPersonaje ?? undefined}
+                    onCancelar={() => {
+                      setMostrarFormulario(false);
+                      setPersonajeInicial(null);
+                      setModoEdicion(false);
+                      setIdPersonaje(null);
+                    }}
+                  />
+                </div>
+              )}
+
+              {!mostrarFormulario && (
+                <>
+                  <h4>Importar personaje existente:</h4>
+                  {personajesPropios.map(p => (
+                    <div key={p.id_personaje} style={{ marginBottom: '0.5rem' }}>
+                      <strong>{p.nombre}</strong> (Nivel {p.nivel}) - {p.clase}
+                      <button
+                        style={{ marginLeft: '0.5rem' }}
+                        onClick={() => importarPersonaje(p)}
+                      >
+                        Importar
+                      </button>
+                    </div>
+                  ))}
+                </>
+              )}
+
+              <hr style={{ margin: '1rem 0' }} />
+
+              <h4>Personajes en esta partida:</h4>
+              {personajesEnPartida.map(p => (
+                <button
+                  key={p.id_personaje}
+                  style={{
+                    display: 'block',
+                    marginBottom: '0.5rem',
+                    width: '100%',
+                    textAlign: 'left',
+                    background: '#222',
+                    color: 'white',
+                    border: '1px solid #444',
+                    padding: '0.5rem',
+                    borderRadius: '4px',
+                    cursor: 'pointer'
+                  }}
+                  onClick={() => editarPersonajeEnPartida(p)}
+                >
+                  <strong>{p.nombre}</strong> (Nivel {p.nivel}) - {p.clase}
+                </button>
+              ))}
+            </div>
+          )}
+
           {pestanaActiva === 'Monstruos' && <p>Contenido de "Monstruos"</p>}
+          {pestanaActiva === 'Notas' && <Notas />}
           {pestanaActiva === 'Chat' && <p>Contenido de "Chat"</p>}
         </div>
       </div>

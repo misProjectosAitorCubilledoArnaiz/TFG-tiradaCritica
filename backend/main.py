@@ -19,6 +19,10 @@ from limpieza import limpiar_tokens_expirados, limpiar_tokens_expirados_periodic
 from crear_partida import router as crear_partida_router
 from crear_personaje import router as crear_personaje_router
 from mis_personajes import router as mis_partidas_router
+from borrar_personaje import router as borrar_personaje_router
+from personajes_en_partida import router as personajes_partida_router
+from crear_asignar_personaje_partida import router as crear_asignar_personaje_partida_router
+from actualizar_personaje import router as actualizar_personaje_router
 
 
 @asynccontextmanager
@@ -184,10 +188,10 @@ def obtener_mis_partidas(email: str = Query(...)):
 
     # Obtener las partidas en las que participa
     query = """
-        SELECT p.id_partida, p.nombre, p.descripcion, p.dias_semana, p.horario, p.codigo_invitacion
-        FROM Partida p
-        JOIN PersonajeEnPartida pep ON p.id_partida = pep.id_partida
-        WHERE pep.id_usuario = %s
+    SELECT DISTINCT p.id_partida, p.nombre, p.descripcion, p.dias_semana, p.horario, p.codigo_invitacion
+    FROM Partida p
+    JOIN PersonajeEnPartida pep ON p.id_partida = pep.id_partida
+    WHERE pep.id_usuario = %s
     """
     cursor.execute(query, (id_usuario,))
     partidas = cursor.fetchall()
@@ -344,6 +348,10 @@ def reestablecer_contrasena(data: dict):
 app.include_router(crear_partida_router)
 app.include_router(crear_personaje_router)
 app.include_router(mis_partidas_router)
+app.include_router(borrar_personaje_router)
+app.include_router(personajes_partida_router)
+app.include_router(crear_asignar_personaje_partida_router)
+app.include_router(actualizar_personaje_router)
 
 
 @app.get("/partida")

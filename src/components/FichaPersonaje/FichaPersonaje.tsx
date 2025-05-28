@@ -1,11 +1,21 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './FichaPersonaje.css';
 
 type Props = {
-  onGuardar: (formData: FormData) => void;
+  onGuardar: (formData: FormData, modoEdicion?: boolean, idPersonaje?: number) => void;
+  onCancelar?: () => void;
+  datosIniciales?: any;
+  modoEdicion?: boolean;
+  idPersonaje?: number;
 };
 
-const FichaPersonaje: React.FC<Props> = ({ onGuardar }) => {
+const FichaPersonaje: React.FC<Props> = ({
+  onGuardar,
+  onCancelar,
+  datosIniciales,
+  modoEdicion,
+  idPersonaje
+}) => {
   const [nombre, setNombre] = useState('');
   const [clase, setClase] = useState('');
   const [raza, setRaza] = useState('');
@@ -24,61 +34,69 @@ const FichaPersonaje: React.FC<Props> = ({ onGuardar }) => {
   const [vidaActual, setVidaActual] = useState(10);
   const [iniciativa, setIniciativa] = useState(0);
 
+  useEffect(() => {
+    if (datosIniciales) {
+      setNombre(datosIniciales.nombre || '');
+      setClase(datosIniciales.clase || '');
+      setRaza(datosIniciales.raza || '');
+      setNivel(datosIniciales.nivel || 1);
+      setDescripcion(datosIniciales.descripcion || '');
+
+      setFuerza(datosIniciales.atributos?.fuerza ?? 10);
+      setDestreza(datosIniciales.atributos?.destreza ?? 10);
+      setConstitucion(datosIniciales.atributos?.constitucion ?? 10);
+      setInteligencia(datosIniciales.atributos?.inteligencia ?? 10);
+      setSabiduria(datosIniciales.atributos?.sabiduria ?? 10);
+      setCarisma(datosIniciales.atributos?.carisma ?? 10);
+
+      setAC(datosIniciales.combate?.ac ?? 10);
+      setVidaMax(datosIniciales.combate?.vidaMax ?? 10);
+      setVidaActual(datosIniciales.combate?.vidaActual ?? 10);
+      setIniciativa(datosIniciales.combate?.iniciativa ?? 0);
+    }
+  }, [datosIniciales]);
+
   const handleGuardar = () => {
-  const formData = new FormData();
-  formData.append("nombre", nombre);
-  formData.append("clase", clase);
-  formData.append("nivel", nivel.toString());
+    const formData = new FormData();
+    formData.append("nombre", nombre);
+    formData.append("clase", clase);
+    formData.append("nivel", nivel.toString());
 
-  const fichaCompleta = {
-    raza,
-    descripcion,
-    atributos: {
-      fuerza,
-      destreza,
-      constitucion,
-      inteligencia,
-      sabiduria,
-      carisma,
-    },
-    combate: {
-      ac,
-      vidaMax,
-      vidaActual,
-      iniciativa,
-    },
-    rasgos: "" // aquí puedes agregar un textarea para esto si lo deseas
+    const fichaCompleta = {
+      raza,
+      descripcion,
+      atributos: {
+        fuerza,
+        destreza,
+        constitucion,
+        inteligencia,
+        sabiduria,
+        carisma,
+      },
+      combate: {
+        ac,
+        vidaMax,
+        vidaActual,
+        iniciativa,
+      },
+      rasgos: ""
+    };
+
+    formData.append("ficha_json", JSON.stringify(fichaCompleta));
+
+    onGuardar(formData, modoEdicion, idPersonaje);
   };
-
-  formData.append("ficha_json", JSON.stringify(fichaCompleta));
-
-  onGuardar(formData);
-};
 
   return (
     <div className="ficha-container">
       <div className="ficha">
-        <h1>Ficha de Personaje</h1>
-        <div className="campo">
-          <label>Nombre</label>
-          <input value={nombre} onChange={e => setNombre(e.target.value)} />
-        </div>
-        <div className="campo">
-          <label>Clase</label>
-          <input value={clase} onChange={e => setClase(e.target.value)} />
-        </div>
-        <div className="campo">
-          <label>Raza</label>
-          <input value={raza} onChange={e => setRaza(e.target.value)} />
-        </div>
-        <div className="campo">
-          <label>Nivel</label>
-          <input type="number" min={1} value={nivel} onChange={e => setNivel(Number(e.target.value))} />
-        </div>
-        <div className="campo">
-          <label>Descripción</label>
-          <textarea value={descripcion} onChange={e => setDescripcion(e.target.value)} rows={4} />
-        </div>
+        <h1>{modoEdicion ? 'Editar Ficha de Personaje' : 'Crear Ficha de Personaje'}</h1>
+
+        <div className="campo"><label>Nombre</label><input value={nombre} onChange={e => setNombre(e.target.value)} /></div>
+        <div className="campo"><label>Clase</label><input value={clase} onChange={e => setClase(e.target.value)} /></div>
+        <div className="campo"><label>Raza</label><input value={raza} onChange={e => setRaza(e.target.value)} /></div>
+        <div className="campo"><label>Nivel</label><input type="number" min={1} value={nivel} onChange={e => setNivel(Number(e.target.value))} /></div>
+        <div className="campo"><label>Descripción</label><textarea value={descripcion} onChange={e => setDescripcion(e.target.value)} rows={4} /></div>
 
         <h2>Atributos</h2>
         <div className="campo"><label>Fuerza</label><input type="number" value={fuerza} onChange={e => setFuerza(Number(e.target.value))} /></div>
@@ -94,7 +112,12 @@ const FichaPersonaje: React.FC<Props> = ({ onGuardar }) => {
         <div className="campo"><label>Vida Actual</label><input type="number" value={vidaActual} onChange={e => setVidaActual(Number(e.target.value))} /></div>
         <div className="campo"><label>Iniciativa</label><input type="number" value={iniciativa} onChange={e => setIniciativa(Number(e.target.value))} /></div>
 
-        <button className="btn-guardar" onClick={handleGuardar}>💾 Guardar Ficha</button>
+        <div className="botones">
+          <button className="btn-guardar" onClick={handleGuardar}>💾 Guardar Ficha</button>
+          {onCancelar && (
+            <button className="btn-cancelar" onClick={onCancelar}>❌ Cancelar</button>
+          )}
+        </div>
       </div>
     </div>
   );
