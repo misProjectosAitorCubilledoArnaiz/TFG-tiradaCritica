@@ -23,6 +23,7 @@ from borrar_personaje import router as borrar_personaje_router
 from personajes_en_partida import router as personajes_partida_router
 from crear_asignar_personaje_partida import router as crear_asignar_personaje_partida_router
 from actualizar_personaje import router as actualizar_personaje_router
+from jugadores_en_partida import router as jugadores_en_partida_router
 
 
 @asynccontextmanager
@@ -87,7 +88,7 @@ class LoginRequest(BaseModel):
 def login(data: LoginRequest):
     conn = get_connection()
     cursor = conn.cursor(dictionary=True)
-
+    
     cursor.execute("SELECT * FROM Usuario WHERE nombre = %s", (data.nombre,))
     user = cursor.fetchone()
 
@@ -177,7 +178,7 @@ def obtener_mis_partidas(email: str = Query(...)):
     conn = get_connection()
     cursor = conn.cursor(dictionary=True)
 
-    # Obtener el id del usuario por su email
+    # Obtener id del usuario
     cursor.execute("SELECT id_usuario FROM Usuario WHERE email = %s", (email,))
     user = cursor.fetchone()
     if not user:
@@ -186,14 +187,21 @@ def obtener_mis_partidas(email: str = Query(...)):
 
     id_usuario = user['id_usuario']
 
-    # Obtener las partidas en las que participa
+    # Obtener partidas de ambas fuentes con UNION
     query = """
-    SELECT DISTINCT p.id_partida, p.nombre, p.descripcion, p.dias_semana, p.horario, p.codigo_invitacion
-    FROM Partida p
-    JOIN PersonajeEnPartida pep ON p.id_partida = pep.id_partida
-    WHERE pep.id_usuario = %s
+        SELECT DISTINCT p.id_partida, p.nombre, p.descripcion, p.dias_semana, p.horario, p.codigo_invitacion
+        FROM Partida p
+        JOIN PersonajeEnPartida pep ON p.id_partida = pep.id_partida
+        WHERE pep.id_usuario = %s
+
+        UNION
+
+        SELECT DISTINCT p.id_partida, p.nombre, p.descripcion, p.dias_semana, p.horario, p.codigo_invitacion
+        FROM Partida p
+        JOIN JugadoresEnPartida jep ON p.id_partida = jep.id_partida
+        WHERE jep.id_usuario = %s
     """
-    cursor.execute(query, (id_usuario,))
+    cursor.execute(query, (id_usuario, id_usuario))
     partidas = cursor.fetchall()
     conn.close()
 
@@ -352,6 +360,7 @@ app.include_router(borrar_personaje_router)
 app.include_router(personajes_partida_router)
 app.include_router(crear_asignar_personaje_partida_router)
 app.include_router(actualizar_personaje_router)
+app.include_router(jugadores_en_partida_router)
 
 
 @app.get("/partida")
