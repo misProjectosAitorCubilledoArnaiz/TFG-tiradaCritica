@@ -2,6 +2,13 @@ import React, { useEffect, useState } from 'react';
 import './TablaPartidas.css';
 import { useAuth } from '../../context/AuthContex';
 
+// Tipos
+interface Comentario {
+  texto: string;
+  nombre: string;
+  fecha: string;
+}
+
 type Partida = {
   id_partida: number;
   nombre: string;
@@ -18,6 +25,10 @@ const TablaPartidas: React.FC = () => {
   const [partidas, setPartidas] = useState<Partida[]>([]);
   const [codigoInvitacion, setCodigoInvitacion] = useState('');
   const [mensaje, setMensaje] = useState('');
+  const [comentarios, setComentarios] = useState<Comentario[]>([]);
+  const [comentarioNuevo, setComentarioNuevo] = useState('');
+  const [mostrarFormulario, setMostrarFormulario] = useState(false);
+  const [partidaSeleccionada, setPartidaSeleccionada] = useState<Partida | null>(null);
 
   const cargarPartidas = () => {
     fetch('http://127.0.0.1:8000/partidas')
@@ -57,57 +68,136 @@ const TablaPartidas: React.FC = () => {
       });
       const data = await res.json();
       setMensaje(data.mensaje || 'Partida borrada');
-      cargarPartidas(); // Recargar lista
+      cargarPartidas();
     } catch (err) {
       console.error(err);
       setMensaje('Error al borrar la partida');
     }
   };
 
+  const cargarComentarios = async (id_partida: number) => {
+    const res = await fetch(`http://127.0.0.1:8000/comentarios/${id_partida}`);
+    const data = await res.json();
+    setComentarios(data);
+  };
+
+  const seleccionarPartida = async (partida: Partida) => {
+    setPartidaSeleccionada(partida);
+    setMostrarFormulario(false);
+    await cargarComentarios(partida.id_partida);
+  };
+
+  const enviarComentario = async () => {
+    if (!comentarioNuevo || !usuario) return;
+
+    await fetch('http://127.0.0.1:8000/comentarios', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        texto: comentarioNuevo,
+        id_usuario: usuario.id_usuario,
+        id_partida: partidaSeleccionada?.id_partida
+      })
+    });
+
+    setComentarioNuevo('');
+    setMostrarFormulario(false);
+    if (partidaSeleccionada) cargarComentarios(partidaSeleccionada.id_partida);
+  };
+
   return (
-    <div className="partidas-container">
-      <div className="invitacion-form">
-        <label htmlFor="codigo">Inserta un código de invitación para unirte a la partida:</label>
-        <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.5rem' }}>
-          <input
-            id="codigo"
-            value={codigoInvitacion}
-            onChange={(e) => setCodigoInvitacion(e.target.value)}
-            placeholder="Código de invitación"
-          />
-          <button onClick={unirseAPartida}>Aceptar</button>
-        </div>
-        {mensaje && <p style={{ marginTop: '0.5rem' }}>{mensaje}</p>}
-      </div>
+    <div className="partidas-comentarios-container">
+      {partidaSeleccionada && (
+        <div className="comentarios-panel">
+          <h3>Comentarios de "{partidaSeleccionada.nombre}"</h3>
 
-      {partidas.map(partida => (
-        <div key={partida.id_partida} className="partida-card">
-          <h2 className="partida-nombre">{partida.nombre}</h2>
-          <div className="partida-contenido">
-            <img
-              src={partida.imagen_url || '/images/partida-imagen-generica.png'}
-              alt="Imagen de partida"
-              className="partida-imagen"
-            />
-            <div className="partida-descripcion">{partida.descripcion}</div>
-          </div>
-          <div className="partida-detalles">
-            <span><strong>Horario:</strong> {partida.horario}</span>
-            <span><strong>Días:</strong> {partida.dias_semana}</span>
-            <span><strong>Jugadores:</strong> {partida.numero_jugadores || '—'}</span>
-            <span><strong>Código:</strong> {partida.codigo_invitacion}</span>
-          </div>
-
-          {usuario?.esAdmin && (
-            <button
-              style={{ marginTop: '0.5rem', background: 'red', color: 'white', border: 'none', padding: '0.3rem 0.6rem', cursor: 'pointer' }}
-              onClick={() => borrarPartida(partida.id_partida)}
-            >
-              🗑 Borrar
+          {usuario && (
+            <button onClick={() => setMostrarFormulario(!mostrarFormulario)} className="boton-comentario">
+              {mostrarFormulario ? 'Cancelar' : 'Añadir nuevo comentario'}
             </button>
           )}
+
+          {mostrarFormulario && (
+            <div>
+              <textarea
+                rows={4}
+                className="comentario-textarea"
+                value={comentarioNuevo}
+                onChange={(e) => setComentarioNuevo(e.target.value)}
+              />
+              <button onClick={enviarComentario}>Enviar</button>
+            </div>
+          )}
+
+          <div className="comentarios-lista">
+            {comentarios.map((comentario, idx) => (
+              <div key={idx} className="comentario-item">
+                <strong>{comentario.nombre}:</strong>
+                <p>{comentario.texto}</p>
+              </div>
+            ))}
+          </div>
+          
+          <button
+            onClick={() => setPartidaSeleccionada(null)}
+            style={{
+              marginTop: '2rem',
+              backgroundColor: '#444',
+              color: 'white',
+              border: 'none',
+              padding: '0.6rem 1rem',
+              cursor: 'pointer',
+              width: '100%'
+            }}
+          >
+            Cerrar comentarios
+          </button>
         </div>
-      ))}
+      )}
+
+      <div className={`partidas-container ${partidaSeleccionada ? 'shrink' : ''}`}>
+        <div className="invitacion-form">
+          <label htmlFor="codigo">Inserta un código de invitación para unirte a la partida:</label>
+          <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.5rem' }}>
+            <input
+              id="codigo"
+              value={codigoInvitacion}
+              onChange={(e) => setCodigoInvitacion(e.target.value)}
+              placeholder="Código de invitación"
+            />
+            <button onClick={unirseAPartida}>Aceptar</button>
+          </div>
+          {mensaje && <p style={{ marginTop: '0.5rem' }}>{mensaje}</p>}
+        </div>
+
+        {partidas.map(partida => (
+          <div key={partida.id_partida} className="partida-card" onClick={() => seleccionarPartida(partida)}>
+            <h2 className="partida-nombre">{partida.nombre}</h2>
+            <div className="partida-contenido">
+              <img
+                src={partida.imagen_url || '/images/partida-imagen-generica.png'}
+                alt="Imagen de partida"
+                className="partida-imagen"
+              />
+              <div className="partida-descripcion">{partida.descripcion}</div>
+            </div>
+            <div className="partida-detalles">
+              <span><strong>Horario:</strong> {partida.horario}</span>
+              <span><strong>Días:</strong> {partida.dias_semana}</span>
+              <span><strong>Jugadores:</strong> {partida.numero_jugadores || '—'}</span>
+              <span><strong>Código:</strong> {partida.codigo_invitacion}</span>
+            </div>
+            {usuario?.esAdmin && (
+              <button
+                style={{ marginTop: '0.5rem', background: 'red', color: 'white', border: 'none', padding: '0.3rem 0.6rem', cursor: 'pointer' }}
+                onClick={(e) => { e.stopPropagation(); borrarPartida(partida.id_partida); }}
+              >
+                🗑 Borrar
+              </button>
+            )}
+          </div>
+        ))}
+      </div>
     </div>
   );
 };

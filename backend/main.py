@@ -16,6 +16,7 @@ from contextlib import asynccontextmanager
 from db import get_connection
 from recuperar_contrasena import RecuperacionRequest, manejar_recuperacion
 from limpieza import limpiar_tokens_expirados, limpiar_tokens_expirados_periodicamente
+
 from crear_partida import router as crear_partida_router
 from crear_personaje import router as crear_personaje_router
 from mis_personajes import router as mis_partidas_router
@@ -25,6 +26,9 @@ from crear_asignar_personaje_partida import router as crear_asignar_personaje_pa
 from actualizar_personaje import router as actualizar_personaje_router
 from jugadores_en_partida import router as jugadores_en_partida_router
 from borrar_partida import router as borrar_partida_router
+from crear_comentario import router as crear_comentario_router
+
+
 
 
 @asynccontextmanager
@@ -362,6 +366,8 @@ app.include_router(crear_asignar_personaje_partida_router)
 app.include_router(actualizar_personaje_router)
 app.include_router(jugadores_en_partida_router)
 app.include_router(borrar_partida_router)
+app.include_router(crear_comentario_router)
+
 
 @app.get("/partida")
 def obtener_partida(id: int = Query(...)):
