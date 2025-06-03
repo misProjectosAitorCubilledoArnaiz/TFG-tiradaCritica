@@ -19,10 +19,14 @@ const TablaPartidas: React.FC = () => {
   const [codigoInvitacion, setCodigoInvitacion] = useState('');
   const [mensaje, setMensaje] = useState('');
 
-  useEffect(() => {
+  const cargarPartidas = () => {
     fetch('http://127.0.0.1:8000/partidas')
       .then(res => res.json())
       .then(data => setPartidas(data));
+  };
+
+  useEffect(() => {
+    cargarPartidas();
   }, []);
 
   const unirseAPartida = async () => {
@@ -41,6 +45,22 @@ const TablaPartidas: React.FC = () => {
     } catch (err) {
       console.error(err);
       setMensaje('Error al unirse a la partida');
+    }
+  };
+
+  const borrarPartida = async (id_partida: number) => {
+    if (!window.confirm("¿Estás seguro de que deseas borrar esta partida?")) return;
+
+    try {
+      const res = await fetch(`http://127.0.0.1:8000/partida/${id_partida}`, {
+        method: 'DELETE'
+      });
+      const data = await res.json();
+      setMensaje(data.mensaje || 'Partida borrada');
+      cargarPartidas(); // Recargar lista
+    } catch (err) {
+      console.error(err);
+      setMensaje('Error al borrar la partida');
     }
   };
 
@@ -77,6 +97,15 @@ const TablaPartidas: React.FC = () => {
             <span><strong>Jugadores:</strong> {partida.numero_jugadores || '—'}</span>
             <span><strong>Código:</strong> {partida.codigo_invitacion}</span>
           </div>
+
+          {usuario?.esAdmin && (
+            <button
+              style={{ marginTop: '0.5rem', background: 'red', color: 'white', border: 'none', padding: '0.3rem 0.6rem', cursor: 'pointer' }}
+              onClick={() => borrarPartida(partida.id_partida)}
+            >
+              🗑 Borrar
+            </button>
+          )}
         </div>
       ))}
     </div>

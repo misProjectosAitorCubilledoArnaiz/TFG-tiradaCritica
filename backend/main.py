@@ -24,6 +24,7 @@ from personajes_en_partida import router as personajes_partida_router
 from crear_asignar_personaje_partida import router as crear_asignar_personaje_partida_router
 from actualizar_personaje import router as actualizar_personaje_router
 from jugadores_en_partida import router as jugadores_en_partida_router
+from borrar_partida import router as borrar_partida_router
 
 
 @asynccontextmanager
@@ -101,12 +102,12 @@ def login(data: LoginRequest):
         raise HTTPException(status_code=401, detail="Contraseña incorrecta")
 
     return {
+        "id_usuario": user['id_usuario'],  # ✅ AÑADIDO
         "nombre": user['nombre'],
         "es_admin": user['es_admin'],
         "email": user['email'],  
         "avatar_url": f"http://localhost:8000/avatar/{user['email']}"
     }
-
 
 @app.post("/actualizar-perfil")
 async def actualizar_perfil(
@@ -178,7 +179,6 @@ def obtener_mis_partidas(email: str = Query(...)):
     conn = get_connection()
     cursor = conn.cursor(dictionary=True)
 
-    # Obtener id del usuario
     cursor.execute("SELECT id_usuario FROM Usuario WHERE email = %s", (email,))
     user = cursor.fetchone()
     if not user:
@@ -187,16 +187,15 @@ def obtener_mis_partidas(email: str = Query(...)):
 
     id_usuario = user['id_usuario']
 
-    # Obtener partidas de ambas fuentes con UNION
     query = """
-        SELECT DISTINCT p.id_partida, p.nombre, p.descripcion, p.dias_semana, p.horario, p.codigo_invitacion
+        SELECT DISTINCT p.id_partida, p.nombre, p.descripcion, p.dias_semana, p.horario, p.codigo_invitacion, p.id_master
         FROM Partida p
         JOIN PersonajeEnPartida pep ON p.id_partida = pep.id_partida
         WHERE pep.id_usuario = %s
 
         UNION
 
-        SELECT DISTINCT p.id_partida, p.nombre, p.descripcion, p.dias_semana, p.horario, p.codigo_invitacion
+        SELECT DISTINCT p.id_partida, p.nombre, p.descripcion, p.dias_semana, p.horario, p.codigo_invitacion, p.id_master
         FROM Partida p
         JOIN JugadoresEnPartida jep ON p.id_partida = jep.id_partida
         WHERE jep.id_usuario = %s
@@ -206,6 +205,7 @@ def obtener_mis_partidas(email: str = Query(...)):
     conn.close()
 
     return partidas
+
 
 
 
@@ -361,7 +361,7 @@ app.include_router(personajes_partida_router)
 app.include_router(crear_asignar_personaje_partida_router)
 app.include_router(actualizar_personaje_router)
 app.include_router(jugadores_en_partida_router)
-
+app.include_router(borrar_partida_router)
 
 @app.get("/partida")
 def obtener_partida(id: int = Query(...)):

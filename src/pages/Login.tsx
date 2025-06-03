@@ -27,6 +27,7 @@ const Login: React.FC = () => {
       if (response.ok) {
         const data = await response.json();
         login({
+          id_usuario: data.id_usuario,
           nombre: data.nombre,
           esAdmin: data.es_admin,
           email: data.email,

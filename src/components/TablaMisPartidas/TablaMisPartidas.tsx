@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContex';
 import { Link } from 'react-router-dom';
+import './TablaPartidas.css';
 
 type Partida = {
   id_partida: number;
@@ -9,52 +10,79 @@ type Partida = {
   dias_semana: string;
   horario: string;
   codigo_invitacion: string;
+  id_master: number; // ✅ necesario para verificar si el usuario es el creador
 };
 
 const TablaMisPartidas: React.FC = () => {
   const { usuario } = useAuth();
   const [partidas, setPartidas] = useState<Partida[]>([]);
+  const [mensaje, setMensaje] = useState('');
 
-  useEffect(() => {
+  const cargarPartidas = () => {
     if (!usuario) return;
-
     fetch(`http://localhost:8000/mis-partidas?email=${usuario.email}`)
       .then((res) => res.json())
       .then((data) => setPartidas(data));
+  };
+
+  useEffect(() => {
+    cargarPartidas();
   }, [usuario]);
 
+  const borrarPartida = async (id_partida: number) => {
+    if (!window.confirm("¿Estás seguro de que deseas borrar esta partida?")) return;
+
+    try {
+      const res = await fetch(`http://localhost:8000/partida/${id_partida}`, {
+        method: 'DELETE'
+      });
+      const data = await res.json();
+      setMensaje(data.mensaje || 'Partida borrada');
+      cargarPartidas();
+    } catch (err) {
+      console.error(err);
+      setMensaje('Error al borrar la partida');
+    }
+  };
+
   return (
-    <div style={{ padding: '1rem' }}>
+    <div className="partidas-container">
       <h2>Mis Partidas</h2>
+      {mensaje && <p style={{ color: 'green' }}>{mensaje}</p>}
+
       {partidas.length === 0 ? (
         <p>No estás participando en ninguna partida.</p>
       ) : (
-        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-          <thead>
-            <tr>
-              <th>Nombre</th>
-              <th>Descripción</th>
-              <th>Días</th>
-              <th>Horario</th>
-              <th>Invitación</th>
-            </tr>
-          </thead>
-          <tbody>
-            {partidas.map((partida) => (
-              <tr key={partida.id_partida}>
-                <td>
-                  <Link to={`/partida/${partida.id_partida}`}>
-                    {partida.nombre}
-                  </Link>
-                </td>
-                <td>{partida.descripcion}</td>
-                <td>{partida.dias_semana}</td>
-                <td>{partida.horario}</td>
-                <td>{partida.codigo_invitacion}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        partidas.map((partida) => (
+          <div key={partida.id_partida} className="partida-card">
+            <h2 className="partida-nombre">
+              <Link to={`/partida/${partida.id_partida}`}>{partida.nombre}</Link>
+            </h2>
+            <div className="partida-contenido">
+              <img
+                src="/images/partida-imagen-generica.png"
+                alt="Imagen de partida"
+                className="partida-imagen"
+              />
+              <div className="partida-descripcion">{partida.descripcion}</div>
+            </div>
+            <div className="partida-detalles">
+              <span><strong>Horario:</strong> {partida.horario}</span>
+              <span><strong>Días:</strong> {partida.dias_semana}</span>
+              <span><strong>Código:</strong> {partida.codigo_invitacion}</span>
+            </div>
+
+            {/* ✅ Solo el creador ve el botón borrar */}
+            {usuario?.id_usuario === partida.id_master && (
+              <button
+                style={{ marginTop: '0.5rem', background: 'red', color: 'white', border: 'none', padding: '0.3rem 0.6rem', cursor: 'pointer' }}
+                onClick={() => borrarPartida(partida.id_partida)}
+              >
+                🗑 Borrar
+              </button>
+            )}
+          </div>
+        ))
       )}
     </div>
   );
