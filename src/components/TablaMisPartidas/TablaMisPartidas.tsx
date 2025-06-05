@@ -72,7 +72,6 @@ const TablaMisPartidas: React.FC = () => {
               <span><strong>Código:</strong> {partida.codigo_invitacion}</span>
             </div>
 
-            {/* ✅ Solo el creador ve el botón borrar */}
             {usuario?.id_usuario === partida.id_master && (
               <button
                 style={{ marginTop: '0.5rem', background: 'red', color: 'white', border: 'none', padding: '0.3rem 0.6rem', cursor: 'pointer' }}

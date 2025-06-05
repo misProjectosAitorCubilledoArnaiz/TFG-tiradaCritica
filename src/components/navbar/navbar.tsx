@@ -13,7 +13,7 @@ const Navbar: React.FC = () => {
 
   return (
     <nav className="navbar">
-      <div className="navbar-logo">🎲 Mi Sitio</div>
+      <div className="navbar-logo">🎲 Tirada Critica</div>
       <ul className="navbar-links">
         <li><Link to="/">Inicio</Link></li>
         <li><Link to="/tablon">Tablón de Partidas</Link></li>
@@ -23,6 +23,7 @@ const Navbar: React.FC = () => {
             <li><Link to="/mis-partidas">Mis Partidas</Link></li>
             <li><Link to="/crear-partida">Crear Partida</Link></li>
             <li><Link to="/mis-personajes">Mis Personajes</Link></li>
+            <li><Link to="/perfil">Perfil</Link></li>
           </>
         )}
 
@@ -41,7 +42,8 @@ const Navbar: React.FC = () => {
         ) : (
           <>
             <li><button onClick={logout} className="logout-btn">Cerrar sesión</button></li>
-            <li className="avatar-container" onClick={handleAvatarClick}>
+            
+            <li className="avatar-container">
               <img src={usuario.avatar_url} alt="avatar" className="navbar-avatar" />
             </li>
           </>

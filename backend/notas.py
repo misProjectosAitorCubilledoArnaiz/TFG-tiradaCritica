@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException, Form
+from fastapi import APIRouter, HTTPException, Form, Query
 from db import get_connection
 
 router = APIRouter()
@@ -30,6 +30,22 @@ async def crear_nota(
         )
         conn.commit()
         return { "mensaje": "Nota creada correctamente" }
+    except Exception as e:
+        conn.rollback()
+        raise HTTPException(status_code=500, detail=str(e))
+    finally:
+        conn.close()
+
+@router.delete("/eliminar-nota")
+async def eliminar_nota(id: int = Query(...)):
+    conn = get_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("DELETE FROM nota WHERE id = %s", (id,))
+        conn.commit()
+        if cursor.rowcount == 0:
+            raise HTTPException(status_code=404, detail="Nota no encontrada")
+        return { "mensaje": "Nota eliminada correctamente" }
     except Exception as e:
         conn.rollback()
         raise HTTPException(status_code=500, detail=str(e))

@@ -5,6 +5,7 @@ import FichaPersonaje from '../FichaPersonaje/FichaPersonaje';
 import FichaMonstruo from '../FichaMonstruo/FichaMonstruo';
 import { useAuth } from '../../context/AuthContex';
 import { useParams } from 'react-router-dom';
+import ChatPartida from '../ChatPartida/ChatPartida';
 
 const pestañas = ['Personajes', 'Monstruos', 'Notas', 'Chat'];
 
@@ -326,7 +327,7 @@ const importarMonstruo = async (id_monstruo: number) => {
           )}
 
           {pestanaActiva === 'Notas' && <Notas />}
-          {pestanaActiva === 'Chat' && <p>Contenido de "Chat"</p>}
+          {pestanaActiva === 'Chat' && <ChatPartida />}
         </div>
       </div>
     </div>

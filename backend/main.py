@@ -34,6 +34,7 @@ from actualizar_monstuo import router as actualizar_monstuo_router
 from asignar_monstruo_partida import router as asignar_monstruo_partida_router
 from obtener_monstruo_partida import router as obtener_monstruo_partida_router
 from notas import router as notas_router
+from chat import router as chat_router
 
 
 @asynccontextmanager
@@ -379,6 +380,8 @@ app.include_router(actualizar_monstuo_router)
 app.include_router(asignar_monstruo_partida_router)
 app.include_router(obtener_monstruo_partida_router)
 app.include_router(notas_router)
+app.include_router(chat_router)
+
 
 
 @app.get("/partida")

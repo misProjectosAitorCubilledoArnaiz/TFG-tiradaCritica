@@ -1,11 +1,14 @@
 import React from 'react';
 import SidebarPartida from '../components/sidebarpartida/SidebarPartida';
+import BarraDados from '../components/BarraDados/BarraDados';
 
 const PaginaPartida: React.FC = () => {
   return (
-    <div>
-      <h1>Estás dentro de una partida</h1>
-      <SidebarPartida />
+    <div style={{ display: 'flex' }}>
+      <BarraDados />
+      <div style={{ flexGrow: 1 }}>
+        <SidebarPartida />
+      </div>
     </div>
   );
 };

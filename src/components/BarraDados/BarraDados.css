@@ -1,0 +1,40 @@
+/* src/components/BarraDados.css */
+
+.barra-dados {
+  position: fixed;
+  top: 120px;
+  left: 0;
+  background-color: #222;
+  color: white;
+  padding: 10px;
+  width: 80px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  z-index: 999;
+  height: calc(100% - 70px);
+  box-shadow: 2px 0 5px rgba(0,0,0,0.3);
+}
+
+.barra-dados button {
+  background-color: #444;
+  color: white;
+  border: none;
+  padding: 6px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  width: 100%;
+}
+
+.barra-dados button:hover {
+  background-color: #666;
+}
+
+.resultado {
+  margin-top: 20px;
+  font-weight: bold;
+  text-align: center;
+  font-size: 14px;
+}
