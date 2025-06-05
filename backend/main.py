@@ -27,8 +27,13 @@ from actualizar_personaje import router as actualizar_personaje_router
 from jugadores_en_partida import router as jugadores_en_partida_router
 from borrar_partida import router as borrar_partida_router
 from crear_comentario import router as crear_comentario_router
-
-
+from obtener_monstruo import router as obtener_monstruo_router
+from borrar_monstruo import router as borrar_monstruo_router
+from crear_monstruo import router as crear_monstruo_router
+from actualizar_monstuo import router as actualizar_monstuo_router
+from asignar_monstruo_partida import router as asignar_monstruo_partida_router
+from obtener_monstruo_partida import router as obtener_monstruo_partida_router
+from notas import router as notas_router
 
 
 @asynccontextmanager
@@ -106,7 +111,7 @@ def login(data: LoginRequest):
         raise HTTPException(status_code=401, detail="Contraseña incorrecta")
 
     return {
-        "id_usuario": user['id_usuario'],  # ✅ AÑADIDO
+        "id_usuario": user['id_usuario'],
         "nombre": user['nombre'],
         "es_admin": user['es_admin'],
         "email": user['email'],  
@@ -367,6 +372,13 @@ app.include_router(actualizar_personaje_router)
 app.include_router(jugadores_en_partida_router)
 app.include_router(borrar_partida_router)
 app.include_router(crear_comentario_router)
+app.include_router(obtener_monstruo_router)
+app.include_router(borrar_monstruo_router)
+app.include_router(crear_monstruo_router)
+app.include_router(actualizar_monstuo_router)
+app.include_router(asignar_monstruo_partida_router)
+app.include_router(obtener_monstruo_partida_router)
+app.include_router(notas_router)
 
 
 @app.get("/partida")

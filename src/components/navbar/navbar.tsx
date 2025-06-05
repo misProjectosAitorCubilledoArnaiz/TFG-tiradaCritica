@@ -27,7 +27,10 @@ const Navbar: React.FC = () => {
         )}
 
         {usuario?.esAdmin && (
-          <li><Link to="/ajustes">Ajustes</Link></li>
+          <>
+            <li><Link to="/monstruos">Monstruos</Link></li>
+            <li><Link to="/ajustes">Ajustes</Link></li>
+          </>
         )}
 
         {!usuario ? (
