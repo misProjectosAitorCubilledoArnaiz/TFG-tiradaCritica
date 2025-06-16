@@ -10,7 +10,9 @@ type Partida = {
   dias_semana: string;
   horario: string;
   codigo_invitacion: string;
-  id_master: number; 
+  id_master: number;
+  numero_jugadores: number;             
+  imagen_url?: string;                  
 };
 
 const TablaMisPartidas: React.FC = () => {
@@ -60,7 +62,7 @@ const TablaMisPartidas: React.FC = () => {
             </h2>
             <div className="partida-contenido">
               <img
-                src="/images/partida-imagen-generica.png"
+                src={partida.imagen_url || "/images/partida-imagen-generica.png"}  
                 alt="Imagen de partida"
                 className="partida-imagen"
               />
@@ -69,12 +71,20 @@ const TablaMisPartidas: React.FC = () => {
             <div className="partida-detalles">
               <span><strong>Horario:</strong> {partida.horario}</span>
               <span><strong>Días:</strong> {partida.dias_semana}</span>
+              <span><strong>Jugadores:</strong> {partida.numero_jugadores}</span> 
               <span><strong>Código:</strong> {partida.codigo_invitacion}</span>
             </div>
 
             {usuario?.id_usuario === partida.id_master && (
               <button
-                style={{ marginTop: '0.5rem', background: 'red', color: 'white', border: 'none', padding: '0.3rem 0.6rem', cursor: 'pointer' }}
+                style={{
+                  marginTop: '0.5rem',
+                  background: 'red',
+                  color: 'white',
+                  border: 'none',
+                  padding: '0.3rem 0.6rem',
+                  cursor: 'pointer'
+                }}
                 onClick={() => borrarPartida(partida.id_partida)}
               >
                 🗑 Borrar

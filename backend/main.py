@@ -196,17 +196,25 @@ def get_avatar(email: str):
 def get_partidas():
     conn = get_connection()
     cursor = conn.cursor(dictionary=True)
-    cursor.execute("SELECT * FROM Partida")
+
+    cursor.execute("""
+        SELECT p.id_partida, p.nombre, p.descripcion, p.dias_semana, p.horario, p.codigo_invitacion,
+               p.imagen, p.imagen_mime, p.id_master,
+               (SELECT COUNT(*) FROM JugadoresEnPartida j WHERE j.id_partida = p.id_partida) + 1 AS numero_jugadores
+        FROM Partida p
+    """)
+    
     partidas = cursor.fetchall()
     conn.close()
 
     for partida in partidas:
+        # Convertir horario a string legible
         horario = partida.get("horario")
         if isinstance(horario, int): 
             horas = horario // 3600
             minutos = (horario % 3600) // 60
             partida["horario"] = f"{horas:02d}:{minutos:02d}"
-        elif isinstance(horario, time):  # Si viene como datetime.time
+        elif isinstance(horario, time):
             partida["horario"] = horario.strftime("%H:%M:%S")
         elif horario is not None:
             partida["horario"] = str(horario)
@@ -221,6 +229,7 @@ def get_partidas():
         partida.pop("imagen_mime", None)
 
     return partidas
+
 
 @app.get("/imagen_partida/{id_partida}")
 def get_imagen_partida(id_partida: int):
@@ -241,6 +250,7 @@ def obtener_mis_partidas(email: str = Query(...)):
     conn = get_connection()
     cursor = conn.cursor(dictionary=True)
 
+    # Obtener ID del usuario
     cursor.execute("SELECT id_usuario FROM Usuario WHERE email = %s", (email,))
     user = cursor.fetchone()
     if not user:
@@ -249,25 +259,23 @@ def obtener_mis_partidas(email: str = Query(...)):
 
     id_usuario = user['id_usuario']
 
+    # Consulta con subconsulta para contar jugadores
     query = """
-        SELECT DISTINCT p.id_partida, p.nombre, p.descripcion, p.dias_semana, p.horario, p.codigo_invitacion, p.id_master,
-        p.imagen, p.imagen_mime
+        SELECT p.id_partida, p.nombre, p.descripcion, p.dias_semana, p.horario, 
+               p.codigo_invitacion, p.id_master, p.imagen, p.imagen_mime,
+               (SELECT COUNT(*) FROM JugadoresEnPartida j WHERE j.id_partida = p.id_partida) + 1 AS numero_jugadores
         FROM Partida p
-        JOIN PersonajeEnPartida pep ON p.id_partida = pep.id_partida
-        WHERE pep.id_usuario = %s
-
-        UNION
-
-        SELECT DISTINCT p.id_partida, p.nombre, p.descripcion, p.dias_semana, p.horario, p.codigo_invitacion, p.id_master,
-        p.imagen, p.imagen_mime
-        FROM Partida p
-        JOIN JugadoresEnPartida jep ON p.id_partida = jep.id_partida
-        WHERE jep.id_usuario = %s
+        WHERE p.id_partida IN (
+            SELECT pep.id_partida FROM PersonajeEnPartida pep WHERE pep.id_usuario = %s
+            UNION
+            SELECT jep.id_partida FROM JugadoresEnPartida jep WHERE jep.id_usuario = %s
+        )
     """
     cursor.execute(query, (id_usuario, id_usuario))
     partidas = cursor.fetchall()
     conn.close()
 
+    # Formatear resultados
     for partida in partidas:
         horario = partida.get("horario")
         if isinstance(horario, int):
@@ -288,7 +296,6 @@ def obtener_mis_partidas(email: str = Query(...)):
         partida.pop("imagen_mime", None)
 
     return partidas
-
 
 @app.get("/partida")
 def obtener_partida(id: int = Query(...)):

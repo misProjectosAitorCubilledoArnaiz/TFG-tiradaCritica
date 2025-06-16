@@ -184,7 +184,7 @@ const TablaPartidas: React.FC = () => {
             <div className="partida-detalles">
               <span><strong>Horario:</strong> {partida.horario}</span>
               <span><strong>Días:</strong> {partida.dias_semana}</span>
-              <span><strong>Jugadores:</strong> {partida.numero_jugadores || '—'}</span>
+              <span><strong>Jugadores:</strong> {partida.numero_jugadores}</span>
               <span><strong>Código:</strong> {partida.codigo_invitacion}</span>
             </div>
             {usuario?.esAdmin && (
