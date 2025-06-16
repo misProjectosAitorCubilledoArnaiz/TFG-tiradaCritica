@@ -4,6 +4,7 @@ import { useParams } from 'react-router-dom';
 
 Modal.setAppElement('#root');
 
+// Tipo de dato para representar una nota
 type Nota = {
   id: number;
   titulo: string;
@@ -11,13 +12,14 @@ type Nota = {
 };
 
 const Notas: React.FC = () => {
-  const { id: idPartida } = useParams();
-  const [notas, setNotas] = useState<Nota[]>([]);
-  const [modalIsOpen, setModalIsOpen] = useState(false);
-  const [notaActual, setNotaActual] = useState<Nota | null>(null);
-  const [titulo, setTitulo] = useState('');
-  const [contenido, setContenido] = useState('');
+  const { id: idPartida } = useParams(); // ID de la partida desde la URL
+  const [notas, setNotas] = useState<Nota[]>([]); // Lista de notas cargadas
+  const [modalIsOpen, setModalIsOpen] = useState(false); // Controla si el modal está abierto
+  const [notaActual, setNotaActual] = useState<Nota | null>(null); // Nota en edición (si aplica)
+  const [titulo, setTitulo] = useState(''); // Valor del campo título
+  const [contenido, setContenido] = useState(''); // Valor del campo contenido
 
+  // Carga todas las notas de la partida desde el backend
   const cargarNotas = async () => {
     if (!idPartida) return;
     try {
@@ -29,6 +31,7 @@ const Notas: React.FC = () => {
     }
   };
 
+  // Guarda una nueva nota o edita una existente
   const guardarNota = async () => {
     if (!idPartida) return;
     try {
@@ -44,7 +47,7 @@ const Notas: React.FC = () => {
 
       if (res.ok) {
         cerrarModal();
-        cargarNotas();
+        cargarNotas(); // Recargar lista tras guardar
       } else {
         alert('Error al guardar nota');
       }
@@ -53,6 +56,7 @@ const Notas: React.FC = () => {
     }
   };
 
+  // Elimina la nota actualmente abierta en el modal
   const eliminarNota = async () => {
     if (!notaActual) return;
     try {
@@ -71,6 +75,7 @@ const Notas: React.FC = () => {
     }
   };
 
+  // Abre el modal para crear una nueva nota
   const abrirModalCrear = () => {
     setNotaActual(null);
     setTitulo('');
@@ -78,6 +83,7 @@ const Notas: React.FC = () => {
     setModalIsOpen(true);
   };
 
+  // Abre el modal para editar una nota existente
   const abrirModalEditar = (nota: Nota) => {
     setNotaActual(nota);
     setTitulo(nota.titulo);
@@ -85,8 +91,10 @@ const Notas: React.FC = () => {
     setModalIsOpen(true);
   };
 
+  // Cierra el modal
   const cerrarModal = () => setModalIsOpen(false);
 
+  // Carga las notas cuando se monta el componente o cambia el ID de partida
   useEffect(() => {
     cargarNotas();
   }, [idPartida]);
@@ -95,6 +103,7 @@ const Notas: React.FC = () => {
     <div style={{ padding: '1rem' }}>
       <h2>Notas</h2>
       <button onClick={abrirModalCrear}>Crear Nota</button>
+
       <ul style={{ listStyle: 'none', padding: 0 }}>
         {notas.map(nota => (
           <li
@@ -108,11 +117,19 @@ const Notas: React.FC = () => {
         ))}
       </ul>
 
-      <Modal isOpen={modalIsOpen} onRequestClose={cerrarModal} contentLabel="Nota" style={{
-        content: {
-          top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: '400px'
-        }
-      }}>
+      <Modal
+        isOpen={modalIsOpen}
+        onRequestClose={cerrarModal}
+        contentLabel="Nota"
+        style={{
+          content: {
+            top: '50%',
+            left: '50%',
+            transform: 'translate(-50%, -50%)',
+            width: '400px'
+          }
+        }}
+      >
         <h2>{notaActual ? 'Editar Nota' : 'Nueva Nota'}</h2>
         <form onSubmit={e => { e.preventDefault(); guardarNota(); }}>
           <div>

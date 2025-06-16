@@ -3,11 +3,14 @@ from db import get_connection
 
 router = APIRouter()
 
+# Endpoint para obtener todos los monstruos asignados a una partida específica
 @router.get("/monstruos-de-partida")
 def obtener_monstruos_de_partida(id_partida: int):
+    # Establecer conexión con la base de datos
     conn = get_connection()
     cursor = conn.cursor(dictionary=True)
 
+    # Consulta SQL para obtener los monstruos asignados a la partida
     cursor.execute("""
         SELECT m.id_monstruo, m.nombre, m.descripcion, m.estadisticas, m.imagen_mime
         FROM monstruo m
@@ -16,11 +19,12 @@ def obtener_monstruos_de_partida(id_partida: int):
     """, (id_partida,))
     
     monstruos = cursor.fetchall()
-    conn.close()
+    conn.close()  # Cerrar la conexión a la base de datos
 
-    # Agrega URL a la imagen en lugar de devolver el binario
+    # Para cada monstruo, generar una URL para acceder a su imagen (si tiene)
     for m in monstruos:
+        # Si existe imagen asociada, construir la URL del endpoint de imagen
         m["imagen"] = f"http://localhost:8000/monstruo/{m['id_monstruo']}/imagen" if m.get("imagen_mime") else None
-        m.pop("imagen_mime", None)  # opcional: elimina el campo mime si no lo necesitas
+        m.pop("imagen_mime", None)  # Eliminar el campo `imagen_mime` si ya no se necesita en la respuesta
 
-    return monstruos
+    return monstruos  # Devolver lista de monstruos con sus datos y URL de imagen (si aplica)

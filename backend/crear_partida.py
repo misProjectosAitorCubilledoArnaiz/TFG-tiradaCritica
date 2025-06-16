@@ -5,11 +5,14 @@ import os
 
 router = APIRouter()
 
-# Ruta a la imagen genérica
-RUTA_IMAGEN_GENERICA = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "public", "images", "partida-imagen-generica.png"))
+# Ruta absoluta hacia la imagen por defecto para partidas sin imagen personalizada
+RUTA_IMAGEN_GENERICA = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "public", "images", "partida-imagen-generica.png")
+)
 
+# Función auxiliar que obtiene los datos del usuario autenticado desde el header
 def obtener_usuario_actual(request: Request):
-    email = request.headers.get("X-User-Email")
+    email = request.headers.get("X-User-Email")  # Se espera el email en el header
     if not email:
         raise HTTPException(status_code=401, detail="No autenticado")
 
@@ -24,29 +27,31 @@ def obtener_usuario_actual(request: Request):
 
     return usuario
 
+# Endpoint para crear una nueva partida de rol
 @router.post("/crear-partida")
 async def crear_partida(
-    nombre: str = Form(...),
-    descripcion: str = Form(...),
-    dias_semana: str = Form(...),
-    horario: str = Form(...),
-    imagen: UploadFile = File(None),
-    request: Request = None,
-    usuario: dict = Depends(obtener_usuario_actual)
+    nombre: str = Form(...),               # Nombre de la partida
+    descripcion: str = Form(...),          # Descripción de la partida
+    dias_semana: str = Form(...),          # Días de la semana en que se juega
+    horario: str = Form(...),              # Horario de la partida
+    imagen: UploadFile = File(None),       # Imagen de portada (opcional)
+    request: Request = None,               # Petición entrante (para extraer headers)
+    usuario: dict = Depends(obtener_usuario_actual)  # Usuario autenticado
 ):
     conn = get_connection()
     cursor = conn.cursor()
 
+    # Generar un código único de invitación para unirse a la partida
     codigo_invitacion = secrets.token_urlsafe(6)
-    id_master = usuario["id_usuario"]
+    id_master = usuario["id_usuario"]  # El usuario que crea la partida será el máster
 
-    # Si se subió una imagen, la usamos
+    # Procesar imagen: usar la subida o la genérica
     if imagen:
         contenido = await imagen.read()
         mime_type = imagen.content_type
     else:
-        # Si no, usamos la imagen genérica por defecto
         try:
+            # Cargar imagen por defecto si no se subió ninguna
             with open(RUTA_IMAGEN_GENERICA, "rb") as f:
                 contenido = f.read()
             mime_type = "image/png"
@@ -55,6 +60,7 @@ async def crear_partida(
             contenido = None
             mime_type = None
 
+    # Insertar la nueva partida en la base de datos
     cursor.execute("""
         INSERT INTO Partida (nombre, descripcion, dias_semana, horario, codigo_invitacion, id_master, imagen, imagen_mime)
         VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
@@ -69,14 +75,19 @@ async def crear_partida(
         mime_type
     ))
 
-    id_partida = cursor.lastrowid
+    id_partida = cursor.lastrowid  # Obtener el ID de la partida recién creada
 
+    # Registrar al máster como participante de la partida
     cursor.execute("""
         INSERT INTO PersonajeEnPartida (id_usuario, id_partida)
         VALUES (%s, %s)
     """, (id_master, id_partida))
 
-    conn.commit()
+    conn.commit()  # Confirmar cambios en la base de datos
     conn.close()
 
-    return { "mensaje": "Partida creada correctamente", "codigo_invitacion": codigo_invitacion }
+    # Devolver mensaje y el código de invitación generado
+    return {
+        "mensaje": "Partida creada correctamente",
+        "codigo_invitacion": codigo_invitacion
+    }

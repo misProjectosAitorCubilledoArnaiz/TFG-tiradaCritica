@@ -30,16 +30,19 @@ const TablaPartidas: React.FC = () => {
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
   const [partidaSeleccionada, setPartidaSeleccionada] = useState<Partida | null>(null);
 
+  // Carga todas las partidas disponibles desde el backend
   const cargarPartidas = () => {
     fetch('http://127.0.0.1:8000/partidas')
       .then(res => res.json())
       .then(data => setPartidas(data));
   };
 
+  // Llama a cargarPartidas una vez al montar el componente
   useEffect(() => {
     cargarPartidas();
   }, []);
 
+  // Permite a un usuario unirse a una partida con un código de invitación
   const unirseAPartida = async () => {
     if (!usuario?.email) {
       setMensaje('Debes iniciar sesión para unirte a una partida');
@@ -47,9 +50,10 @@ const TablaPartidas: React.FC = () => {
     }
 
     try {
-      const res = await fetch(`http://127.0.0.1:8000/unirse-a-partida?email=${usuario.email}&codigo=${codigoInvitacion}`, {
-        method: 'POST'
-      });
+      const res = await fetch(
+        `http://127.0.0.1:8000/unirse-a-partida?email=${usuario.email}&codigo=${codigoInvitacion}`,
+        { method: 'POST' }
+      );
       const data = await res.json();
       setMensaje(data.mensaje || 'Unión completada');
       setCodigoInvitacion('');
@@ -59,6 +63,7 @@ const TablaPartidas: React.FC = () => {
     }
   };
 
+  // Borra una partida si el usuario confirma la acción
   const borrarPartida = async (id_partida: number) => {
     if (!window.confirm("¿Estás seguro de que deseas borrar esta partida?")) return;
 
@@ -68,25 +73,28 @@ const TablaPartidas: React.FC = () => {
       });
       const data = await res.json();
       setMensaje(data.mensaje || 'Partida borrada');
-      cargarPartidas();
+      cargarPartidas(); // Recarga la lista de partidas
     } catch (err) {
       console.error(err);
       setMensaje('Error al borrar la partida');
     }
   };
 
+  // Carga los comentarios de una partida específica
   const cargarComentarios = async (id_partida: number) => {
     const res = await fetch(`http://127.0.0.1:8000/comentarios/${id_partida}`);
     const data = await res.json();
     setComentarios(data);
   };
 
+  // Selecciona una partida y carga sus comentarios
   const seleccionarPartida = async (partida: Partida) => {
     setPartidaSeleccionada(partida);
     setMostrarFormulario(false);
     await cargarComentarios(partida.id_partida);
   };
 
+  // Envía un nuevo comentario para la partida seleccionada
   const enviarComentario = async () => {
     if (!comentarioNuevo || !usuario) return;
 
@@ -107,6 +115,7 @@ const TablaPartidas: React.FC = () => {
 
   return (
     <div className="partidas-comentarios-container">
+      {/* Panel de comentarios de la partida seleccionada */}
       {partidaSeleccionada && (
         <div className="comentarios-panel">
           <h3>Comentarios de "{partidaSeleccionada.nombre}"</h3>
@@ -155,6 +164,7 @@ const TablaPartidas: React.FC = () => {
         </div>
       )}
 
+      {/* Lista de partidas disponibles */}
       <div className={`partidas-container ${partidaSeleccionada ? 'shrink' : ''}`}>
         <div className="invitacion-form">
           <label htmlFor="codigo">Inserta un código de invitación para unirte a la partida:</label>
@@ -171,7 +181,11 @@ const TablaPartidas: React.FC = () => {
         </div>
 
         {partidas.map(partida => (
-          <div key={partida.id_partida} className="partida-card" onClick={() => seleccionarPartida(partida)}>
+          <div
+            key={partida.id_partida}
+            className="partida-card"
+            onClick={() => seleccionarPartida(partida)}
+          >
             <h2 className="partida-nombre">{partida.nombre}</h2>
             <div className="partida-contenido">
               <img
@@ -189,8 +203,18 @@ const TablaPartidas: React.FC = () => {
             </div>
             {usuario?.esAdmin && (
               <button
-                style={{ marginTop: '0.5rem', background: 'red', color: 'white', border: 'none', padding: '0.3rem 0.6rem', cursor: 'pointer' }}
-                onClick={(e) => { e.stopPropagation(); borrarPartida(partida.id_partida); }}
+                style={{
+                  marginTop: '0.5rem',
+                  background: 'red',
+                  color: 'white',
+                  border: 'none',
+                  padding: '0.3rem 0.6rem',
+                  cursor: 'pointer'
+                }}
+                onClick={(e) => {
+                  e.stopPropagation(); // Evita que se abra el panel de comentarios al hacer click en borrar
+                  borrarPartida(partida.id_partida);
+                }}
               >
                 🗑 Borrar
               </button>

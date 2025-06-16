@@ -22,7 +22,7 @@ with open(ruta_imagen, "rb") as f:
 # Conexión a la base de datos
 conn = mysql.connector.connect(
     host="localhost",
-    user="root",         # ⚙️ Ajusta si es necesario
+    user="root",        
     password="",
     database="tiradacritica"
 )
