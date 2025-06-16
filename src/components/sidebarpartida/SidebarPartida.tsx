@@ -6,8 +6,10 @@ import FichaMonstruo from '../FichaMonstruo/FichaMonstruo';
 import { useAuth } from '../../context/AuthContex';
 import { useParams } from 'react-router-dom';
 import ChatPartida from '../ChatPartida/ChatPartida';
+import { io } from 'socket.io-client';
 
 const pestañas = ['Personajes', 'Monstruos', 'Notas', 'Chat'];
+const socket = io('http://localhost:8000');
 
 const SidebarPartida: React.FC = () => {
   const { usuario } = useAuth();
@@ -53,10 +55,10 @@ const SidebarPartida: React.FC = () => {
   const cargarMonstruos = async () => {
     if (!idPartida) return;
     try {
-      const resTodos = await fetch('http://127.0.0.1:8000/monstruos');
+      const resTodos = await fetch('http://localhost:8000/monstruos');
       const todos = await resTodos.json();
 
-      const resAsignados = await fetch(`http://127.0.0.1:8000/monstruos-de-partida?id_partida=${idPartida}`);
+      const resAsignados = await fetch(`http://localhost:8000/monstruos-de-partida?id_partida=${idPartida}`);
       const asignados = await resAsignados.json();
 
       const asignadosIds = new Set(asignados.map((m: any) => m.id_monstruo));
@@ -74,9 +76,8 @@ const SidebarPartida: React.FC = () => {
 
     if (modoEdicion && idPersonaje) {
       formData.append("id_personaje", idPersonaje.toString());
-
       try {
-        const res = await fetch("http://127.0.0.1:8000/actualizar-personaje", {
+        const res = await fetch("http://localhost:8000/actualizar-personaje", {
           method: "POST",
           body: formData,
         });
@@ -90,17 +91,24 @@ const SidebarPartida: React.FC = () => {
       } catch (err) {
         console.error("Error al actualizar personaje", err);
       }
-
     } else {
       formData.append("id_partida", idPartida);
       formData.append("email", email);
-
       try {
-        const res = await fetch("http://127.0.0.1:8000/crear-y-asignar-personaje", {
+        const res = await fetch("http://localhost:8000/crear-y-asignar-personaje", {
           method: "POST",
           body: formData,
         });
         if (res.ok) {
+          const nuevo = await res.json();
+          socket.emit('nuevo-token', {
+            id: `pj-${nuevo.id_personaje}`,
+            nombre: nuevo.nombre,
+            imagen: `http://localhost:8000/personaje/${nuevo.id_personaje}/imagen`,
+            x: 0,
+            y: 0,
+            id_partida: idPartida
+          });
           setMostrarFormulario(false);
           setPersonajeInicial(null);
           setModoEdicion(false);
@@ -131,29 +139,37 @@ const SidebarPartida: React.FC = () => {
     }
   };
 
-const importarMonstruo = async (id_monstruo: number) => {
-  if (!idPartida) return;
-  try {
-    const formData = new FormData();
-    formData.append('id_partida', idPartida.toString());
-    formData.append('id_monstruo', id_monstruo.toString());
+  const importarMonstruo = async (id_monstruo: number) => {
+    if (!idPartida) return;
+    try {
+      const formData = new FormData();
+      formData.append('id_partida', idPartida.toString());
+      formData.append('id_monstruo', id_monstruo.toString());
 
-    const res = await fetch("http://127.0.0.1:8000/asignar-monstruo-a-partida", {
-      method: "POST",
-      body: formData
-    });
+      const res = await fetch("http://localhost:8000/asignar-monstruo-a-partida", {
+        method: "POST",
+        body: formData
+      });
 
-    if (res.ok) {
-      await cargarMonstruos();
-    } else {
-      const error = await res.json();
-      alert(error.detail || "Error al importar monstruo");
+      if (res.ok) {
+        const nuevo = await res.json();
+        socket.emit('nuevo-token', {
+          id: `mon-${nuevo.id_monstruo}`,
+          nombre: nuevo.nombre,
+          imagen: `http://localhost:8000/monstruo/${nuevo.id_monstruo}/imagen`,
+          x: 0,
+          y: 0,
+          id_partida: idPartida
+        });
+        await cargarMonstruos();
+      } else {
+        const error = await res.json();
+        alert(error.detail || "Error al importar monstruo");
+      }
+    } catch (err) {
+      console.error("Error al importar monstruo", err);
     }
-  } catch (err) {
-    console.error("Error al importar monstruo", err);
-  }
-};
-
+  };
 
   const editarPersonajeEnPartida = async (p: any) => {
     try {
@@ -168,6 +184,16 @@ const importarMonstruo = async (id_monstruo: number) => {
       setModoEdicion(true);
       setIdPersonaje(p.id_personaje);
       setMostrarFormulario(true);
+
+      // Emitir token cuando se selecciona el personaje
+      socket.emit('nuevo-token', {
+        id: `pj-${p.id_personaje}`,
+        nombre: p.nombre,
+        imagen: `http://localhost:8000/personaje/${p.id_personaje}/imagen`,
+        x: 0,
+        y: 0,
+        id_partida: idPartida
+      });
     } catch (err) {
       console.error("Error al cargar personaje para editar:", err);
     }
@@ -267,7 +293,16 @@ const importarMonstruo = async (id_monstruo: number) => {
                     borderRadius: '4px',
                     cursor: 'pointer'
                   }}
-                  onClick={() => editarPersonajeEnPartida(p)}
+                  onClick={() => {
+                    socket.emit('nuevo-token', {
+                      id: `pj-${p.id_personaje}`,
+                      nombre: p.nombre,
+                      imagen: `http://localhost:8000/personaje/${p.id_personaje}/imagen`,
+                      x: 0,
+                      y: 0,
+                      id_partida: idPartida
+                    });
+                  }}
                 >
                   <strong>{p.nombre}</strong> (Nivel {p.nivel}) - {p.clase}
                 </button>
@@ -295,7 +330,7 @@ const importarMonstruo = async (id_monstruo: number) => {
               <h4>Monstruos en esta partida:</h4>
               {monstruosEnPartida.map(m => (
                 <button
-                  key={m.id_monstruo}
+                  key={`${m.id_monstruo}-${Math.random()}`}
                   style={{
                     display: 'block',
                     marginBottom: '0.5rem',
@@ -308,11 +343,22 @@ const importarMonstruo = async (id_monstruo: number) => {
                     borderRadius: '4px',
                     cursor: 'pointer'
                   }}
-                  onClick={() => setMostrarFichaMonstruo(m)}
+                  onClick={() => {
+                  const uniqueId = `mon-${m.id_monstruo}-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
+                  socket.emit('nuevo-token', {
+                    id: uniqueId,
+                    nombre: m.nombre,
+                    imagen: `http://localhost:8000/monstruo/${m.id_monstruo}/imagen?${Date.now()}`,
+                    x: 0,
+                    y: 0,
+                    id_partida: idPartida
+                  });
+                }}
                 >
                   <strong>{m.nombre}</strong>
                 </button>
               ))}
+
 
               {mostrarFichaMonstruo && (
                 <div className="modal-ficha">

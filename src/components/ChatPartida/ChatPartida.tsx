@@ -33,7 +33,7 @@ const cargarMensajes = async () => {
 
   useEffect(() => {
     cargarMensajes();
-    const intervalo = setInterval(cargarMensajes, 5000); // Refresca cada 5 segundos
+    const intervalo = setInterval(cargarMensajes, 2000);
     return () => clearInterval(intervalo);
   }, [idPartida]);
 

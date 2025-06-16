@@ -9,7 +9,7 @@ def borrar_monstruo(id_monstruo: int):
     cursor = conn.cursor()
 
     try:
-        cursor.execute("DELETE FROM monstruoenpartida WHERE id_monstruo = %s", (id_monstruo,))
+        cursor.execute("DELETE FROM monstruo_partida WHERE id_monstruo = %s", (id_monstruo,))
 
         cursor.execute("DELETE FROM monstruo WHERE id_monstruo = %s", (id_monstruo,))
         conn.commit()

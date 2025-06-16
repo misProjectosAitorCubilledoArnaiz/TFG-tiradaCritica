@@ -16,7 +16,6 @@ type Personaje = {
   nombre: string;
   clase: string;
   nivel: number;
-  imagen_url?: string;
   ficha_json?: string;
 };
 
@@ -98,7 +97,11 @@ const MisPersonajes: React.FC = () => {
         {personajes.map(p => (
           <Card key={p.id_personaje} style={{ width: 250 }}>
             <CardContent style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-              <Avatar src={p.imagen_url || ''} alt={p.nombre} sx={{ width: 80, height: 80, marginBottom: '1rem' }} />
+              <Avatar
+                src={`http://127.0.0.1:8000/personaje/${p.id_personaje}/imagen`}
+                alt={p.nombre}
+                sx={{ width: 80, height: 80, marginBottom: '1rem' }}
+              />
               <Typography variant="h6">{p.nombre}</Typography>
               <Typography color="text.secondary">Clase: {p.clase}</Typography>
               <Typography color="text.secondary">Nivel: {p.nivel}</Typography>
@@ -112,6 +115,7 @@ const MisPersonajes: React.FC = () => {
                       nombre: p.nombre,
                       clase: p.clase,
                       nivel: p.nivel,
+                      imagen_url: `http://127.0.0.1:8000/personaje/${p.id_personaje}/imagen`,
                       ...(p.ficha_json ? JSON.parse(p.ficha_json) : {}),
                     };
                     setPersonajeSeleccionado(datosCompletos);

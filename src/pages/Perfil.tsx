@@ -1,3 +1,5 @@
+import './Perfil.css';
+
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContex';
 
@@ -66,69 +68,69 @@ const Perfil: React.FC = () => {
   };
 
   return (
-    <div style={{ padding: '2rem' }}>
-      <h2>Mi Perfil</h2>
+    <div className="perfil-wrapper">
+      <div className="perfil-card">
+        <h2>Mi Perfil</h2>
 
-      {usuario && (
-        <div>
+        {usuario && (
           <img
             src={usuario.avatar_url}
             alt="Avatar"
-            style={{ width: '100px', borderRadius: '50%' }}
+            className="perfil-avatar"
           />
-        </div>
-      )}
+        )}
 
-      <div style={{ marginTop: '1rem' }}>
-        <label>
-          Nuevo nombre:
-          <input
-            type="text"
-            value={nuevoNombre}
-            onChange={(e) => setNuevoNombre(e.target.value)}
-          />
-        </label>
-        <button onClick={actualizarNombre}>Actualizar Nombre</button>
-      </div>
+        <label className="perfil-label">Nuevo nombre:</label>
+        <input
+          type="text"
+          value={nuevoNombre}
+          onChange={(e) => setNuevoNombre(e.target.value)}
+          className="perfil-input"
+        />
+        <button className="perfil-button" onClick={actualizarNombre}>
+          Actualizar Nombre
+        </button>
 
-      <div style={{ marginTop: '1rem' }}>
-        <label>
-          Nueva imagen:
-          <input type="file" accept="image/*" onChange={handleImagenChange} />
-        </label>
-        <button onClick={actualizarAvatar}>Actualizar Avatar</button>
-      </div>
+        <label className="perfil-label">Nueva imagen:</label>
+        <input
+          type="file"
+          accept="image/*"
+          onChange={handleImagenChange}
+          className="perfil-input"
+        />
+        <button className="perfil-button" onClick={actualizarAvatar}>
+          Actualizar Avatar
+        </button>
 
-      <div style={{ marginTop: '2rem' }}>
-      <button
-        style={{ color: 'white', backgroundColor: 'red', padding: '0.5rem 1rem', border: 'none', borderRadius: '5px' }}
-        onClick={async () => {
-          const confirmar = window.confirm('¿Estás seguro de que deseas eliminar tu cuenta? Esta acción no se puede deshacer.');
-          if (!confirmar) return;
-        
-          try {
-            const res = await fetch('http://127.0.0.1:8000/borrar-usuario', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ email: usuario!.email })
-            });
-          
-            if (res.ok) {
-              setMensaje('Cuenta eliminada. ¡Hasta pronto!');
-              setTimeout(() => window.location.href = '/', 1500);
-            } else {
-              setMensaje('Error al eliminar cuenta.');
+        <button
+          className="perfil-button perfil-danger"
+          onClick={async () => {
+            const confirmar = window.confirm('¿Estás seguro de que deseas eliminar tu cuenta? Esta acción no se puede deshacer.');
+            if (!confirmar) return;
+
+            try {
+              const res = await fetch('http://127.0.0.1:8000/borrar-usuario', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: usuario!.email })
+              });
+
+              if (res.ok) {
+                setMensaje('Cuenta eliminada. ¡Hasta pronto!');
+                setTimeout(() => window.location.href = '/', 1500);
+              } else {
+                setMensaje('Error al eliminar cuenta.');
+              }
+            } catch {
+              setMensaje('Error de conexión al borrar cuenta.');
             }
-          } catch {
-            setMensaje('Error de conexión al borrar cuenta.');
-          }
-        }}
-      >
-        Borrar Cuenta
-      </button>
-    </div>
+          }}
+        >
+          Borrar Cuenta
+        </button>
 
-      {mensaje && <p style={{ marginTop: '1rem' }}>{mensaje}</p>}
+        {mensaje && <p className="perfil-message">{mensaje}</p>}
+      </div>
     </div>
   );
 };

@@ -116,10 +116,7 @@ const Monstruos: React.FC = () => {
           return (
             <Card key={m.id_monstruo} style={{ width: 260 }}>
               <CardContent style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                <Avatar
-                  src={m.imagen ? `data:image/png;base64,${m.imagen}` : undefined}
-                  sx={{ width: 80, height: 80, marginBottom: '1rem' }}
-                >
+                <Avatar src={m.imagen || undefined}>
                   {!m.imagen && m.nombre[0].toUpperCase()}
                 </Avatar>
 

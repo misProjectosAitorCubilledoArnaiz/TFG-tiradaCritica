@@ -1,0 +1,59 @@
+.crear-partida-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 85vh;
+}
+
+.crear-partida-card {
+  background-color: white;
+  border: 1px solid #ccc;
+  padding: 2rem;
+  border-radius: 12px;
+  box-shadow: 0 0 12px rgba(0, 0, 0, 0.1);
+  width: 100%;
+  max-width: 500px;
+  text-align: center;
+}
+
+.crear-partida-card h2 {
+  margin-bottom: 1.5rem;
+}
+
+.crear-partida-card label {
+  display: block;
+  text-align: left;
+  margin-top: 1rem;
+  font-weight: bold;
+}
+
+.crear-partida-card input,
+.crear-partida-card textarea {
+  width: 100%;
+  padding: 0.5rem;
+  margin-top: 0.3rem;
+  border: 1px solid #aaa;
+  border-radius: 6px;
+  box-sizing: border-box;
+}
+
+.crear-partida-card button {
+  margin-top: 1.5rem;
+  width: 100%;
+  background-color: #333;
+  color: white;
+  padding: 0.6rem;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.crear-partida-card button:hover {
+  background-color: #555;
+}
+
+.crear-partida-card p {
+  margin-top: 1rem;
+  font-style: italic;
+  color: #333;
+}

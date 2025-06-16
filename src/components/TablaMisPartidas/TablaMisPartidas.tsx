@@ -10,7 +10,7 @@ type Partida = {
   dias_semana: string;
   horario: string;
   codigo_invitacion: string;
-  id_master: number; // ✅ necesario para verificar si el usuario es el creador
+  id_master: number; 
 };
 
 const TablaMisPartidas: React.FC = () => {

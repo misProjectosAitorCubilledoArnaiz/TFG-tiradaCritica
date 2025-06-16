@@ -1,5 +1,4 @@
-import React from 'react';
-import './FichaPersonaje.css'; // Usa mismo estilo que FichaPersonaje
+import './FichaPersonaje.css'; 
 
 type DatosPersonaje = {
   nombre: string;

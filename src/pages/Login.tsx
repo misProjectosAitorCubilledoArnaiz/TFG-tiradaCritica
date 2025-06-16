@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContex';
+import './Login.css'; // <-- añade esto
 
 const Login: React.FC = () => {
   const { login } = useAuth();
@@ -44,7 +45,6 @@ const Login: React.FC = () => {
 
   const handleRecuperar = async (e: React.FormEvent) => {
     e.preventDefault();
-
     try {
       const res = await fetch('http://127.0.0.1:8000/solicitar-recuperacion', {
         method: 'POST',
@@ -63,43 +63,35 @@ const Login: React.FC = () => {
   };
 
   return (
-    <div style={{ padding: '2rem' }}>
-      <h2>{recuperando ? 'Recuperar Contraseña' : 'Iniciar Sesión'}</h2>
+    <div className="login-container">
+      <div className="login-box">
+        <h2>{recuperando ? 'Recuperar Contraseña' : 'Iniciar Sesión'}</h2>
 
-      {!recuperando ? (
-        <form onSubmit={handleSubmit}>
-          <label>
-            Nombre:
+        {!recuperando ? (
+          <form onSubmit={handleSubmit}>
+            <label>Nombre:</label>
             <input type="text" value={nombre} onChange={e => setNombre(e.target.value)} />
-          </label>
-          <br />
-          <label>
-            Contraseña:
+
+            <label>Contraseña:</label>
             <input type="password" value={contrasena} onChange={e => setContrasena(e.target.value)} />
-          </label>
-          <br />
-          <button type="submit">Entrar</button>
-          <button type="button" onClick={() => {
-            setError('');
-            setRecuperando(true);
-          }}>¿Olvidaste tu contraseña?</button>
-          {error && <p style={{ color: 'red' }}>{error}</p>}
-        </form>
-      ) : (
-        <form onSubmit={handleRecuperar}>
-          <label>
-            Ingresa tu correo:
+
+            <button type="submit">Entrar</button>
+            <button type="button" onClick={() => { setError(''); setRecuperando(true); }}>
+              ¿Olvidaste tu contraseña?
+            </button>
+            {error && <p className="error">{error}</p>}
+          </form>
+        ) : (
+          <form onSubmit={handleRecuperar}>
+            <label>Ingresa tu correo:</label>
             <input type="email" value={emailRecuperacion} onChange={e => setEmailRecuperacion(e.target.value)} />
-          </label>
-          <br />
-          <button type="submit">Enviar correo</button>
-          <button type="button" onClick={() => {
-            setMensaje('');
-            setRecuperando(false);
-          }}>Volver</button>
-          {mensaje && <p>{mensaje}</p>}
-        </form>
-      )}
+
+            <button type="submit">Enviar correo</button>
+            <button type="button" onClick={() => { setMensaje(''); setRecuperando(false); }}>Volver</button>
+            {mensaje && <p className="mensaje">{mensaje}</p>}
+          </form>
+        )}
+      </div>
     </div>
   );
 };

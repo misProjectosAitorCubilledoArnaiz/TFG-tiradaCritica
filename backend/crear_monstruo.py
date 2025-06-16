@@ -15,15 +15,13 @@ async def crear_monstruo(
         conn = get_connection()
         cursor = conn.cursor()
 
-        imagen_base64 = None
-        if imagen:
-            contenido = await imagen.read()
-            imagen_base64 = base64.b64encode(contenido).decode('utf-8')
+        contenido = await imagen.read() if imagen else None
+        mime_type = imagen.content_type if imagen else None
 
         cursor.execute("""
-            INSERT INTO monstruo (nombre, descripcion, estadisticas, imagen)
-            VALUES (%s, %s, %s, %s)
-        """, (nombre, descripcion, estadisticas, imagen_base64))
+            INSERT INTO monstruo (nombre, descripcion, estadisticas, imagen, imagen_mime)
+            VALUES (%s, %s, %s, %s, %s)
+        """, (nombre, descripcion, estadisticas, contenido, mime_type))
 
         conn.commit()
         return {"mensaje": "Monstruo creado correctamente"}

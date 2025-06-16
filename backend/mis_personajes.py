@@ -28,3 +28,18 @@ def obtener_mis_personajes(email: str = Query(...)):
 
     conn.close()
     return personajes
+
+
+@router.get("/personaje/{id_personaje}/imagen")
+def obtener_imagen_personaje(id_personaje: int):
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute("SELECT imagen, imagen_mime FROM personaje WHERE id_personaje = %s", (id_personaje,))
+    resultado = cursor.fetchone()
+    conn.close()
+
+    if resultado and resultado[0]:
+        from fastapi.responses import Response
+        return Response(content=resultado[0], media_type=resultado[1])
+    
+    raise HTTPException(status_code=404, detail="Imagen no encontrada")

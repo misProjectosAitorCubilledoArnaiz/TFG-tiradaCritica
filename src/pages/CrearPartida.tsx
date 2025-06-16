@@ -1,4 +1,5 @@
-// CrearPartida.tsx
+import './CrearPartida.css';
+
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContex';
@@ -52,37 +53,39 @@ const CrearPartida: React.FC = () => {
   };
 
   return (
-    <div style={{ padding: '2rem' }}>
-      <h2>Crear Nueva Partida</h2>
-      <form onSubmit={handleSubmit} encType="multipart/form-data">
-        <label>
-          Nombre:
-          <input type="text" value={nombre} onChange={(e) => setNombre(e.target.value)} required />
-        </label>
-        <br />
-        <label>
-          Descripción:
-          <textarea value={descripcion} onChange={(e) => setDescripcion(e.target.value)} required />
-        </label>
-        <br />
-        <label>
-          Días de la semana (ej. Lunes, Miércoles):
-          <input type="text" value={diasSemana} onChange={(e) => setDiasSemana(e.target.value)} required />
-        </label>
-        <br />
-        <label>
-          Horario (HH:MM):
-          <input type="time" value={horario} onChange={(e) => setHorario(e.target.value)} required />
-        </label>
-        <br />
-        <label>
-          Imagen (opcional):
-          <input type="file" accept="image/*" onChange={(e) => setImagen(e.target.files?.[0] || null)} />
-        </label>
-        <br />
-        <button type="submit">Crear Partida</button>
-      </form>
-      {mensaje && <p>{mensaje}</p>}
+    <div className="crear-partida-wrapper">
+      <div className="crear-partida-card">
+        <h2>Crear Nueva Partida</h2>
+        <form onSubmit={handleSubmit} encType="multipart/form-data">
+          <label>
+            Nombre:
+            <input type="text" value={nombre} onChange={(e) => setNombre(e.target.value)} required />
+          </label>
+
+          <label>
+            Descripción:
+            <textarea value={descripcion} onChange={(e) => setDescripcion(e.target.value)} required />
+          </label>
+
+          <label>
+            Días de la semana (ej. Lunes, Miércoles):
+            <input type="text" value={diasSemana} onChange={(e) => setDiasSemana(e.target.value)} required />
+          </label>
+
+          <label>
+            Horario (HH:MM):
+            <input type="time" value={horario} onChange={(e) => setHorario(e.target.value)} required />
+          </label>
+
+          <label>
+            Imagen (opcional):
+            <input type="file" accept="image/*" onChange={(e) => setImagen(e.target.files?.[0] || null)} />
+          </label>
+
+          <button type="submit">Crear Partida</button>
+        </form>
+        {mensaje && <p>{mensaje}</p>}
+      </div>
     </div>
   );
 };

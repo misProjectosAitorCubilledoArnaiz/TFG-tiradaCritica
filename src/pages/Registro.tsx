@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import './Registro.css';
 
 const Registro: React.FC = () => {
   const [nombre, setNombre] = useState('');
@@ -31,27 +32,40 @@ const Registro: React.FC = () => {
   };
 
   return (
-    <div style={{ padding: '2rem' }}>
-      <h2>Crear Cuenta</h2>
-      <form onSubmit={handleSubmit}>
-        <label>
-          Nombre:
-          <input type="text" value={nombre} onChange={e => setNombre(e.target.value)} />
-        </label>
-        <br />
-        <label>
-          Email:
-          <input type="email" value={email} onChange={e => setEmail(e.target.value)} />
-        </label>
-        <br />
-        <label>
-          Contraseña:
-          <input type="password" value={contrasena} onChange={e => setContrasena(e.target.value)} />
-        </label>
-        <br />
-        <button type="submit">Registrarse</button>
-        {mensaje && <p style={{ color: mensaje.includes('exitoso') ? 'green' : 'red' }}>{mensaje}</p>}
-      </form>
+    <div className="registro-wrapper">
+      <div className="registro-container">
+        <h2>Crear Cuenta</h2>
+        <form onSubmit={handleSubmit}>
+          <label>Nombre:</label>
+          <input
+            type="text"
+            value={nombre}
+            onChange={e => setNombre(e.target.value)}
+          />
+
+          <label>Email:</label>
+          <input
+            type="email"
+            value={email}
+            onChange={e => setEmail(e.target.value)}
+          />
+
+          <label>Contraseña:</label>
+          <input
+            type="password"
+            value={contrasena}
+            onChange={e => setContrasena(e.target.value)}
+          />
+
+          <button type="submit">Registrarse</button>
+
+          {mensaje && (
+            <p style={{ color: mensaje.includes('exitoso') ? 'green' : 'red' }}>
+              {mensaje}
+            </p>
+          )}
+        </form>
+      </div>
     </div>
   );
 };

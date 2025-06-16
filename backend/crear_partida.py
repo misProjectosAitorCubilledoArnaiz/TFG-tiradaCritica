@@ -51,7 +51,7 @@ async def crear_partida(
                 contenido = f.read()
             mime_type = "image/png"
         except Exception as e:
-            print("⚠️ No se pudo leer la imagen por defecto:", e)
+            print("No se pudo leer la imagen por defecto:", e)
             contenido = None
             mime_type = None
 

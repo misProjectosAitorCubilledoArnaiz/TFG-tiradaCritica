@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import './FichaPersonaje.css';
+import { useAuth } from '../../context/AuthContex';
 
 type Props = {
   onGuardar: (formData: FormData, modoEdicion?: boolean, idPersonaje?: number) => void;
@@ -21,6 +22,8 @@ const FichaPersonaje: React.FC<Props> = ({
   const [raza, setRaza] = useState('');
   const [nivel, setNivel] = useState(1);
   const [descripcion, setDescripcion] = useState('');
+  const [imagen, setImagen] = useState<File | null>(null);
+  const [vistaPrevia, setVistaPrevia] = useState<string | null>(null);
 
   const [fuerza, setFuerza] = useState(10);
   const [destreza, setDestreza] = useState(10);
@@ -33,6 +36,8 @@ const FichaPersonaje: React.FC<Props> = ({
   const [vidaMax, setVidaMax] = useState(10);
   const [vidaActual, setVidaActual] = useState(10);
   const [iniciativa, setIniciativa] = useState(0);
+
+  const { usuario } = useAuth();
 
   useEffect(() => {
     if (datosIniciales) {
@@ -56,11 +61,33 @@ const FichaPersonaje: React.FC<Props> = ({
     }
   }, [datosIniciales]);
 
+  const handleImagenChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] || null;
+    setImagen(file);
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => setVistaPrevia(reader.result as string);
+      reader.readAsDataURL(file);
+    } else {
+      setVistaPrevia(null);
+    }
+  };
+
   const handleGuardar = () => {
+    if (!usuario?.email) {
+      alert("Debes iniciar sesión para crear un personaje.");
+      return;
+    }
+
     const formData = new FormData();
+    formData.append("email", usuario.email);
     formData.append("nombre", nombre);
     formData.append("clase", clase);
     formData.append("nivel", nivel.toString());
+
+    if (imagen) {
+      formData.append("imagen", imagen);
+    }
 
     const fichaCompleta = {
       raza,
@@ -83,7 +110,6 @@ const FichaPersonaje: React.FC<Props> = ({
     };
 
     formData.append("ficha_json", JSON.stringify(fichaCompleta));
-
     onGuardar(formData, modoEdicion, idPersonaje);
   };
 
@@ -97,6 +123,12 @@ const FichaPersonaje: React.FC<Props> = ({
         <div className="campo"><label>Raza</label><input value={raza} onChange={e => setRaza(e.target.value)} /></div>
         <div className="campo"><label>Nivel</label><input type="number" min={1} value={nivel} onChange={e => setNivel(Number(e.target.value))} /></div>
         <div className="campo"><label>Descripción</label><textarea value={descripcion} onChange={e => setDescripcion(e.target.value)} rows={4} /></div>
+
+        <div className="campo">
+          <label>Imagen del personaje</label>
+          <input type="file" accept="image/*" onChange={handleImagenChange} />
+          {vistaPrevia && <img src={vistaPrevia} alt="Vista previa" style={{ width: 100, marginTop: '0.5rem' }} />}
+        </div>
 
         <h2>Atributos</h2>
         <div className="campo"><label>Fuerza</label><input type="number" value={fuerza} onChange={e => setFuerza(Number(e.target.value))} /></div>
