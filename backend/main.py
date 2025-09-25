@@ -15,6 +15,7 @@ from pydantic import BaseModel
 from db import get_connection
 from recuperar_contrasena import RecuperacionRequest, manejar_recuperacion
 from limpieza import limpiar_tokens_expirados, limpiar_tokens_expirados_periodicamente
+from config import API_BASE_URL, FRONTEND_ORIGIN
 
 import socketio
 from socketio import ASGIApp
@@ -53,7 +54,7 @@ app = FastAPI(lifespan=lifespan)
 # Middleware CORS
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=[FRONTEND_ORIGIN],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -147,7 +148,7 @@ def login(data: LoginRequest):
         "nombre": user['nombre'],
         "es_admin": user['es_admin'],
         "email": user['email'],
-        "avatar_url": f"http://localhost:8000/avatar/{user['email']}"
+        "avatar_url": f"{API_BASE_URL}/avatar/{user['email']}"
     }
 
 @app.get("/ping")
@@ -174,7 +175,7 @@ def login(data: LoginRequest):
         "nombre": user['nombre'],
         "es_admin": user['es_admin'],
         "email": user['email'],
-        "avatar_url": f"http://localhost:8000/avatar/{user['email']}"
+        "avatar_url": f"{API_BASE_URL}/avatar/{user['email']}"
     }
 
 @app.get("/ping")
@@ -221,7 +222,7 @@ def get_partidas():
 
         # Imagen
         if partida.get("imagen"):
-            partida["imagen_url"] = f"http://localhost:8000/imagen_partida/{partida['id_partida']}"
+            partida["imagen_url"] = f"{API_BASE_URL}/imagen_partida/{partida['id_partida']}"
         else:
             partida["imagen_url"] = None
 
@@ -288,7 +289,7 @@ def obtener_mis_partidas(email: str = Query(...)):
             partida["horario"] = str(horario)
 
         if partida.get("imagen"):
-            partida["imagen_url"] = f"http://localhost:8000/imagen_partida/{partida['id_partida']}"
+            partida["imagen_url"] = f"{API_BASE_URL}/imagen_partida/{partida['id_partida']}"
         else:
             partida["imagen_url"] = None
 
@@ -512,7 +513,7 @@ async def actualizar_perfil(
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(sio_app, host="127.0.0.1", port=8000)
+    uvicorn.run(sio_app, host="0.0.0.0", port=8000)
 
     
     

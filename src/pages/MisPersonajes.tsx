@@ -10,6 +10,7 @@ import {
   Container,
   Button
 } from '@mui/material';
+import { API_BASE_URL } from '../config';
 
 type Personaje = {
   id_personaje: number;
@@ -29,7 +30,7 @@ const MisPersonajes: React.FC = () => {
   const obtenerPersonajes = async () => {
     if (!email) return;
     try {
-      const res = await fetch(`http://127.0.0.1:8000/mis-personajes?email=${email}`);
+      const res = await fetch(`${API_BASE_URL}/mis-personajes?email=${email}`);
       const data = await res.json();
       setPersonajes(data);
     } catch (err) {
@@ -41,7 +42,7 @@ const MisPersonajes: React.FC = () => {
     if (!email) return;
     formData.append("email", email);
     try {
-      const res = await fetch("http://127.0.0.1:8000/crear-personaje", {
+      const res = await fetch(`${API_BASE_URL}/crear-personaje`, {
         method: "POST",
         body: formData,
       });
@@ -59,7 +60,7 @@ const MisPersonajes: React.FC = () => {
     if (!confirm) return;
 
     try {
-      const res = await fetch(`http://127.0.0.1:8000/borrar-personaje?id_personaje=${id_personaje}`, {
+      const res = await fetch(`${API_BASE_URL}/borrar-personaje?id_personaje=${id_personaje}`, {
         method: "DELETE",
       });
       if (res.ok) {
@@ -98,7 +99,7 @@ const MisPersonajes: React.FC = () => {
           <Card key={p.id_personaje} style={{ width: 250 }}>
             <CardContent style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
               <Avatar
-                src={`http://127.0.0.1:8000/personaje/${p.id_personaje}/imagen`}
+                src={`${API_BASE_URL}/personaje/${p.id_personaje}/imagen`}
                 alt={p.nombre}
                 sx={{ width: 80, height: 80, marginBottom: '1rem' }}
               />
@@ -115,7 +116,7 @@ const MisPersonajes: React.FC = () => {
                       nombre: p.nombre,
                       clase: p.clase,
                       nivel: p.nivel,
-                      imagen_url: `http://127.0.0.1:8000/personaje/${p.id_personaje}/imagen`,
+                      imagen_url: `${API_BASE_URL}/personaje/${p.id_personaje}/imagen`,
                       ...(p.ficha_json ? JSON.parse(p.ficha_json) : {}),
                     };
                     setPersonajeSeleccionado(datosCompletos);

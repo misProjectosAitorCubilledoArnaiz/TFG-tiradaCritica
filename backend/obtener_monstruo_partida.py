@@ -1,5 +1,6 @@
 from fastapi import APIRouter
 from db import get_connection
+from config import API_BASE_URL
 
 router = APIRouter()
 
@@ -24,7 +25,7 @@ def obtener_monstruos_de_partida(id_partida: int):
     # Para cada monstruo, generar una URL para acceder a su imagen (si tiene)
     for m in monstruos:
         # Si existe imagen asociada, construir la URL del endpoint de imagen
-        m["imagen"] = f"http://localhost:8000/monstruo/{m['id_monstruo']}/imagen" if m.get("imagen_mime") else None
+        m["imagen"] = f"{API_BASE_URL}/monstruo/{m['id_monstruo']}/imagen" if m.get("imagen_mime") else None
         m.pop("imagen_mime", None)  # Eliminar el campo `imagen_mime` si ya no se necesita en la respuesta
 
     return monstruos  # Devolver lista de monstruos con sus datos y URL de imagen (si aplica)

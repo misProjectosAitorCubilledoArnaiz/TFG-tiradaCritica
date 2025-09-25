@@ -2,6 +2,7 @@ import './Perfil.css';
 
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContex';
+import { API_BASE_URL } from '../config';
 
 const Perfil: React.FC = () => {
   const { usuario, actualizarUsuario } = useAuth();
@@ -19,10 +20,10 @@ const Perfil: React.FC = () => {
   const actualizarNombre = async () => {
     const formData = new FormData();
     formData.append('nombre', nuevoNombre);
-    formData.append('email', usuario!.email); // 👈 necesario para backend
+    formData.append('email', usuario!.email);
 
     try {
-      const res = await fetch(`http://127.0.0.1:8000/actualizar-perfil`, {
+      const res = await fetch(`${API_BASE_URL}/actualizar-perfil`, {
         method: 'POST',
         body: formData
       });
@@ -46,17 +47,17 @@ const Perfil: React.FC = () => {
 
     const formData = new FormData();
     formData.append('email', usuario!.email);
-    formData.append('nombre', usuario!.nombre); // 👈 necesario para no romper el endpoint
+    formData.append('nombre', usuario!.nombre);
     formData.append('avatar', nuevaImagen);
 
     try {
-      const res = await fetch(`http://127.0.0.1:8000/actualizar-perfil`, {
+      const res = await fetch(`${API_BASE_URL}/actualizar-perfil`, {
         method: 'POST',
         body: formData
       });
 
       if (res.ok) {
-        const nuevaURL = `http://127.0.0.1:8000/avatar/${usuario!.email}?t=${Date.now()}`; // 👈 forzar recarga
+        const nuevaURL = `${API_BASE_URL}/avatar/${usuario!.email}?t=${Date.now()}`;
         actualizarUsuario({ avatar_url: nuevaURL });
         setMensaje('Avatar actualizado correctamente.');
       } else {
@@ -64,6 +65,28 @@ const Perfil: React.FC = () => {
       }
     } catch {
       setMensaje('Error de conexión al actualizar avatar.');
+    }
+  };
+
+  const borrarCuenta = async () => {
+    const confirmar = window.confirm('¿Estás seguro de que deseas eliminar tu cuenta? Esta acción no se puede deshacer.');
+    if (!confirmar) return;
+
+    try {
+      const res = await fetch(`${API_BASE_URL}/borrar-usuario`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: usuario!.email })
+      });
+
+      if (res.ok) {
+        setMensaje('Cuenta eliminada. ¡Hasta pronto!');
+        setTimeout(() => window.location.href = '/', 1500);
+      } else {
+        setMensaje('Error al eliminar cuenta.');
+      }
+    } catch {
+      setMensaje('Error de conexión al borrar cuenta.');
     }
   };
 
@@ -102,30 +125,7 @@ const Perfil: React.FC = () => {
           Actualizar Avatar
         </button>
 
-        <button
-          className="perfil-button perfil-danger"
-          onClick={async () => {
-            const confirmar = window.confirm('¿Estás seguro de que deseas eliminar tu cuenta? Esta acción no se puede deshacer.');
-            if (!confirmar) return;
-
-            try {
-              const res = await fetch('http://127.0.0.1:8000/borrar-usuario', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email: usuario!.email })
-              });
-
-              if (res.ok) {
-                setMensaje('Cuenta eliminada. ¡Hasta pronto!');
-                setTimeout(() => window.location.href = '/', 1500);
-              } else {
-                setMensaje('Error al eliminar cuenta.');
-              }
-            } catch {
-              setMensaje('Error de conexión al borrar cuenta.');
-            }
-          }}
-        >
+        <button className="perfil-button perfil-danger" onClick={borrarCuenta}>
           Borrar Cuenta
         </button>
 

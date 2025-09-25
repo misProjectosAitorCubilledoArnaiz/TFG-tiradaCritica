@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContex';
-import './Login.css'; // <-- añade esto
+import { API_BASE_URL } from '../config';
+import './Login.css';
 
 const Login: React.FC = () => {
   const { login } = useAuth();
@@ -19,7 +20,7 @@ const Login: React.FC = () => {
     e.preventDefault();
 
     try {
-      const response = await fetch('http://127.0.0.1:8000/login', {
+      const response = await fetch(`${API_BASE_URL}/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ nombre, contrasena }),
@@ -32,7 +33,7 @@ const Login: React.FC = () => {
           nombre: data.nombre,
           esAdmin: data.es_admin,
           email: data.email,
-          avatar_url: `http://localhost:8000/avatar/${data.email}`,
+          avatar_url: `${API_BASE_URL}/avatar/${data.email}`,
         });
         navigate('/perfil');
       } else {
@@ -46,7 +47,7 @@ const Login: React.FC = () => {
   const handleRecuperar = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      const res = await fetch('http://127.0.0.1:8000/solicitar-recuperacion', {
+      const res = await fetch(`${API_BASE_URL}/solicitar-recuperacion`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: emailRecuperacion }),

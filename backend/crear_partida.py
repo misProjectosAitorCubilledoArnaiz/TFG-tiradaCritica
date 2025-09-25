@@ -30,12 +30,12 @@ def obtener_usuario_actual(request: Request):
 # Endpoint para crear una nueva partida de rol
 @router.post("/crear-partida")
 async def crear_partida(
-    nombre: str = Form(...),               # Nombre de la partida
-    descripcion: str = Form(...),          # Descripción de la partida
-    dias_semana: str = Form(...),          # Días de la semana en que se juega
-    horario: str = Form(...),              # Horario de la partida
-    imagen: UploadFile = File(None),       # Imagen de portada (opcional)
-    request: Request = None,               # Petición entrante (para extraer headers)
+    nombre: str = Form(...),                         # Nombre de la partida
+    descripcion: str = Form(...),                    # Descripción de la partida
+    dias_semana: str = Form(...),                    # Días de la semana en que se juega
+    horario: str = Form(...),                        # Horario de la partida
+    imagen: UploadFile = File(None),                 # Imagen de portada (opcional)
+    request: Request = None,                         # Petición entrante (para extraer headers)
     usuario: dict = Depends(obtener_usuario_actual)  # Usuario autenticado
 ):
     conn = get_connection()

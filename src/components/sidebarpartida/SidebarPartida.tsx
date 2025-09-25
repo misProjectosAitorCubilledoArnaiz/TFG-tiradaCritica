@@ -7,9 +7,10 @@ import { useAuth } from '../../context/AuthContex';
 import { useParams } from 'react-router-dom';
 import ChatPartida from '../ChatPartida/ChatPartida';
 import { io } from 'socket.io-client';
+import { API_BASE_URL } from '../../config';
 
 const pestañas = ['Personajes', 'Monstruos', 'Notas', 'Chat'];
-const socket = io('http://localhost:8000');
+const socket = io(`${API_BASE_URL}`);
 
 const SidebarPartida: React.FC = () => {
   const { usuario } = useAuth();
@@ -33,7 +34,7 @@ const SidebarPartida: React.FC = () => {
   const cargarPersonajesPropios = async () => {
     if (!email) return;
     try {
-      const res = await fetch(`http://127.0.0.1:8000/mis-personajes?email=${email}`);
+      const res = await fetch(`${API_BASE_URL}/mis-personajes?email=${email}`);
       const data = await res.json();
       setPersonajesPropios(data);
     } catch (err) {
@@ -44,7 +45,7 @@ const SidebarPartida: React.FC = () => {
   const cargarPersonajesDePartida = async () => {
     if (!idPartida) return;
     try {
-      const res = await fetch(`http://127.0.0.1:8000/personajes-de-partida?id_partida=${idPartida}`);
+      const res = await fetch(`${API_BASE_URL}/personajes-de-partida?id_partida=${idPartida}`);
       const data = await res.json();
       setPersonajesEnPartida(data);
     } catch (err) {
@@ -55,10 +56,10 @@ const SidebarPartida: React.FC = () => {
   const cargarMonstruos = async () => {
     if (!idPartida) return;
     try {
-      const resTodos = await fetch('http://localhost:8000/monstruos');
+      const resTodos = await fetch(`${API_BASE_URL}/monstruos`);
       const todos = await resTodos.json();
 
-      const resAsignados = await fetch(`http://localhost:8000/monstruos-de-partida?id_partida=${idPartida}`);
+      const resAsignados = await fetch(`${API_BASE_URL}/monstruos-de-partida?id_partida=${idPartida}`);
       const asignados = await resAsignados.json();
 
       const asignadosIds = new Set(asignados.map((m: any) => m.id_monstruo));
@@ -77,7 +78,7 @@ const SidebarPartida: React.FC = () => {
     if (modoEdicion && idPersonaje) {
       formData.append("id_personaje", idPersonaje.toString());
       try {
-        const res = await fetch("http://localhost:8000/actualizar-personaje", {
+        const res = await fetch(`${API_BASE_URL}/actualizar-personaje`, {
           method: "POST",
           body: formData,
         });
@@ -95,7 +96,7 @@ const SidebarPartida: React.FC = () => {
       formData.append("id_partida", idPartida);
       formData.append("email", email);
       try {
-        const res = await fetch("http://localhost:8000/crear-y-asignar-personaje", {
+        const res = await fetch(`${API_BASE_URL}/crear-y-asignar-personaje`, {
           method: "POST",
           body: formData,
         });
@@ -104,7 +105,7 @@ const SidebarPartida: React.FC = () => {
           socket.emit('nuevo-token', {
             id: `pj-${nuevo.id_personaje}`,
             nombre: nuevo.nombre,
-            imagen: `http://localhost:8000/personaje/${nuevo.id_personaje}/imagen`,
+            imagen: `${API_BASE_URL}/personaje/${nuevo.id_personaje}/imagen`,
             x: 0,
             y: 0,
             id_partida: idPartida
@@ -146,17 +147,16 @@ const SidebarPartida: React.FC = () => {
       formData.append('id_partida', idPartida.toString());
       formData.append('id_monstruo', id_monstruo.toString());
 
-      const res = await fetch("http://localhost:8000/asignar-monstruo-a-partida", {
+      const res = await fetch(`${API_BASE_URL}/asignar-monstruo-a-partida`, {
         method: "POST",
         body: formData
       });
-
       if (res.ok) {
         const nuevo = await res.json();
         socket.emit('nuevo-token', {
           id: `mon-${nuevo.id_monstruo}`,
           nombre: nuevo.nombre,
-          imagen: `http://localhost:8000/monstruo/${nuevo.id_monstruo}/imagen`,
+          imagen: `${API_BASE_URL}/monstruo/${nuevo.id_monstruo}/imagen`,
           x: 0,
           y: 0,
           id_partida: idPartida
@@ -189,7 +189,7 @@ const SidebarPartida: React.FC = () => {
       socket.emit('nuevo-token', {
         id: `pj-${p.id_personaje}`,
         nombre: p.nombre,
-        imagen: `http://localhost:8000/personaje/${p.id_personaje}/imagen`,
+        imagen: `${API_BASE_URL}/personaje/${p.id_personaje}/imagen`,
         x: 0,
         y: 0,
         id_partida: idPartida
@@ -297,7 +297,7 @@ const SidebarPartida: React.FC = () => {
                     socket.emit('nuevo-token', {
                       id: `pj-${p.id_personaje}`,
                       nombre: p.nombre,
-                      imagen: `http://localhost:8000/personaje/${p.id_personaje}/imagen`,
+                      imagen: `${API_BASE_URL}/personaje/${p.id_personaje}/imagen`,
                       x: 0,
                       y: 0,
                       id_partida: idPartida
@@ -348,7 +348,7 @@ const SidebarPartida: React.FC = () => {
                   socket.emit('nuevo-token', {
                     id: uniqueId,
                     nombre: m.nombre,
-                    imagen: `http://localhost:8000/monstruo/${m.id_monstruo}/imagen?${Date.now()}`,
+                    imagen: `${API_BASE_URL}/monstruo/${m.id_monstruo}/imagen?${Date.now()}`,
                     x: 0,
                     y: 0,
                     id_partida: idPartida

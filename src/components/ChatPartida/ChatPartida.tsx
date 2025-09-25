@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-
+import { API_BASE_URL } from '../../config';
 // Definición de la estructura esperada para un mensaje del chat
 interface MensajeChat {
   id: number;
@@ -21,7 +21,7 @@ const ChatPartida: React.FC = () => {
     if (!idPartida) return;
 
     try {
-      const res = await fetch(`http://127.0.0.1:8000/mensajes-de-partida?id_partida=${idPartida}`);
+      const res = await fetch(`${API_BASE_URL}/mensajes-de-partida?id_partida=${idPartida}`);
       const data = await res.json();
 
       // Verificar que la respuesta es una lista válida

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import './TablaPartidas.css';
 import { useAuth } from '../../context/AuthContex';
+import { API_BASE_URL } from '../../config';
 
 // Tipos
 interface Comentario {
@@ -32,7 +33,7 @@ const TablaPartidas: React.FC = () => {
 
   // Carga todas las partidas disponibles desde el backend
   const cargarPartidas = () => {
-    fetch('http://127.0.0.1:8000/partidas')
+    fetch(`${API_BASE_URL}/partidas`)
       .then(res => res.json())
       .then(data => setPartidas(data));
   };
@@ -51,7 +52,7 @@ const TablaPartidas: React.FC = () => {
 
     try {
       const res = await fetch(
-        `http://127.0.0.1:8000/unirse-a-partida?email=${usuario.email}&codigo=${codigoInvitacion}`,
+        `${API_BASE_URL}/unirse-a-partida?email=${usuario.email}&codigo=${codigoInvitacion}`,
         { method: 'POST' }
       );
       const data = await res.json();
@@ -68,7 +69,7 @@ const TablaPartidas: React.FC = () => {
     if (!window.confirm("¿Estás seguro de que deseas borrar esta partida?")) return;
 
     try {
-      const res = await fetch(`http://127.0.0.1:8000/partida/${id_partida}`, {
+      const res = await fetch(`${API_BASE_URL}/partida/${id_partida}`, {
         method: 'DELETE'
       });
       const data = await res.json();
@@ -82,7 +83,7 @@ const TablaPartidas: React.FC = () => {
 
   // Carga los comentarios de una partida específica
   const cargarComentarios = async (id_partida: number) => {
-    const res = await fetch(`http://127.0.0.1:8000/comentarios/${id_partida}`);
+    const res = await fetch(`${API_BASE_URL}/comentarios/${id_partida}`);
     const data = await res.json();
     setComentarios(data);
   };
@@ -98,7 +99,7 @@ const TablaPartidas: React.FC = () => {
   const enviarComentario = async () => {
     if (!comentarioNuevo || !usuario) return;
 
-    await fetch('http://127.0.0.1:8000/comentarios', {
+    await fetch(`${API_BASE_URL}/comentarios`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

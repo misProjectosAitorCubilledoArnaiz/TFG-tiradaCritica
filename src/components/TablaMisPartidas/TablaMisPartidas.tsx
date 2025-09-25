@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContex';
 import { Link } from 'react-router-dom';
 import './TablaPartidas.css';
-
+import { API_BASE_URL } from '../../config';
 // Tipo para representar una partida
 type Partida = {
   id_partida: number;
@@ -24,7 +24,7 @@ const TablaMisPartidas: React.FC = () => {
   // Esta función carga las partidas en las que participa el usuario
   const cargarPartidas = () => {
     if (!usuario) return;
-    fetch(`http://localhost:8000/mis-partidas?email=${usuario.email}`)
+    fetch(`${API_BASE_URL}/mis-partidas?email=${usuario.email}`)
       .then((res) => res.json())
       .then((data) => setPartidas(data));
   };
@@ -39,7 +39,7 @@ const TablaMisPartidas: React.FC = () => {
     if (!window.confirm("¿Estás seguro de que deseas borrar esta partida?")) return;
 
     try {
-      const res = await fetch(`http://localhost:8000/partida/${id_partida}`, {
+      const res = await fetch(`${API_BASE_URL}/partida/${id_partida}`, {
         method: 'DELETE'
       });
       const data = await res.json();

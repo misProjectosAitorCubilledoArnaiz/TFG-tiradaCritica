@@ -9,6 +9,7 @@ import {
   Button
 } from '@mui/material';
 import FichaMonstruo from '../components/FichaMonstruo/FichaMonstruo';
+import { API_BASE_URL } from '../config';
 
 type Monstruo = {
   id_monstruo: number;
@@ -26,7 +27,7 @@ const Monstruos: React.FC = () => {
 
   const obtenerMonstruos = async () => {
     try {
-      const res = await fetch('http://127.0.0.1:8000/monstruos');
+      const res = await fetch(`${API_BASE_URL}/monstruos`);
       const data = await res.json();
       setMonstruos(Array.isArray(data) ? data : []);
     } catch (err) {
@@ -37,8 +38,8 @@ const Monstruos: React.FC = () => {
   const guardarMonstruo = async (formData: FormData) => {
     try {
       const url = monstruoEditando
-        ? `http://127.0.0.1:8000/editar-monstruo/${monstruoEditando.id_monstruo}`
-        : 'http://127.0.0.1:8000/crear-monstruo';
+        ? `${API_BASE_URL}/editar-monstruo/${monstruoEditando.id_monstruo}`
+        : `${API_BASE_URL}/crear-monstruo`;
 
       const res = await fetch(url, {
         method: 'POST',
@@ -62,7 +63,7 @@ const Monstruos: React.FC = () => {
     if (!confirm) return;
 
     try {
-      const res = await fetch(`http://127.0.0.1:8000/borrar-monstruo/${id_monstruo}`, {
+      const res = await fetch(`${API_BASE_URL}/borrar-monstruo/${id_monstruo}`, {
         method: 'DELETE'
       });
       if (res.ok) {

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import Modal from 'react-modal';
 import { useParams } from 'react-router-dom';
+import { API_BASE_URL } from '../../config';
 
 Modal.setAppElement('#root');
 
@@ -23,7 +24,7 @@ const Notas: React.FC = () => {
   const cargarNotas = async () => {
     if (!idPartida) return;
     try {
-      const res = await fetch(`http://127.0.0.1:8000/notas-de-partida?id_partida=${idPartida}`);
+      const res = await fetch(`${API_BASE_URL}/notas-de-partida?id_partida=${idPartida}`);
       const data = await res.json();
       setNotas(data);
     } catch (err) {
@@ -40,7 +41,7 @@ const Notas: React.FC = () => {
       formData.append('titulo', titulo);
       formData.append('contenido', contenido);
 
-      const res = await fetch('http://127.0.0.1:8000/crear-nota', {
+      const res = await fetch(`${API_BASE_URL}/crear-nota`, {
         method: 'POST',
         body: formData,
       });
@@ -60,7 +61,7 @@ const Notas: React.FC = () => {
   const eliminarNota = async () => {
     if (!notaActual) return;
     try {
-      const res = await fetch(`http://127.0.0.1:8000/eliminar-nota?id=${notaActual.id}`, {
+      const res = await fetch(`${API_BASE_URL}/eliminar-nota?id=${notaActual.id}`, {
         method: 'DELETE'
       });
 

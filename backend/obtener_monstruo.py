@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException, Response
 from db import get_connection
-
+from config import API_BASE_URL
 router = APIRouter()
 
 # Endpoint para obtener la lista de todos los monstruos
@@ -16,7 +16,7 @@ def obtener_monstruos():
 
     # Agregar una URL de imagen a cada monstruo, apuntando al endpoint que la sirve
     for m in monstruos:
-        m["imagen"] = f"http://localhost:8000/monstruo/{m['id_monstruo']}/imagen"
+        m["imagen"] = f"{API_BASE_URL}/monstruo/{m['id_monstruo']}/imagen"
 
     conn.close()  # Cerrar conexión a la base de datos
     return monstruos  # Retornar la lista de monstruos con su información y URL de imagen

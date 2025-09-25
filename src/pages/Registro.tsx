@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './Registro.css';
+import { API_BASE_URL } from '../config';
 
 const Registro: React.FC = () => {
   const [nombre, setNombre] = useState('');
@@ -13,7 +14,7 @@ const Registro: React.FC = () => {
     e.preventDefault();
 
     try {
-      const response = await fetch('http://127.0.0.1:8000/registro', {
+      const response = await fetch(`${API_BASE_URL}/registro`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ nombre, email, contrasena })
